@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUXE — AI Influencer Prompt Studio v2</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap');
+
+        :root {
+            --gold: #C9A86C;
+            --gold-soft: rgba(201, 168, 108, 0.12);
+            --gold-glow: rgba(201, 168, 108, 0.06);
+            --cream: #F5F0E8;
+            --bg-dark: #090909;
+            --bg-card: #0F0F0F;
+            --bg-elevated: #141414;
+            --border: rgba(255, 255, 255, 0.06);
+            --border-hover: rgba(255, 255, 255, 0.12);
+            --text-primary: #FFFFFF;
+            --text-secondary: rgba(255, 255, 255, 0.55);
+            --text-muted: rgba(255, 255, 255, 0.3);
+            --success: #4ADE80;
+            --warning: #FBBF24;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app {
+            display: grid;
+            grid-template-columns: 260px 1fr 280px;
+            height: 100vh;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           LEFT SIDEBAR - PRESETS
+        ═══════════════════════════════════════════════════════════════════ */
+        .sidebar {
+            background: linear-gradient(180deg, #0C0C0C 0%, #080808 100%);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .logo {
+            padding: 32px 24px 28px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            font-weight: 400;
+            letter-spacing: 0.2em;
+            color: var(--gold);
+        }
+
+        .logo p {
+            font-size: 9px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .nav {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 0;
+        }
+
+        .nav-group { margin-bottom: 24px; }
+
+        .nav-label {
+            font-size: 8px;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 0 24px 10px;
+        }
+
+        .nav-item {
+            padding: 9px 24px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 2px;
+            height: 0;
+            background: var(--gold);
+            transition: height 0.2s ease;
+        }
+
+        .nav-item:hover {
+            color: var(--text-primary);
+            background: var(--gold-glow);
+        }
+
+        .nav-item:hover::before { height: 20px; }
+
+        .nav-item.active {
+            color: var(--gold);
+            background: var(--gold-soft);
+        }
+
+        .nav-item.active::before { height: 20px; }
+
+        .nav-item .icon { font-size: 12px; opacity: 0.7; width: 18px; }
+
+        .sidebar-footer {
+            padding: 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .btn-sidebar {
+            width: 100%;
+            padding: 11px;
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-sidebar:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .btn-sidebar.primary {
+            background: var(--gold);
+            border-color: var(--gold);
+            color: var(--bg-dark);
+        }
+
+        .btn-sidebar.primary:hover {
+            background: #D4B87A;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           MAIN CONTENT
+        ═══════════════════════════════════════════════════════════════════ */
+        .main {
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-dark);
+            overflow: hidden;
+        }
+
+        .header {
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .breadcrumb {
+            font-size: 10px;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .breadcrumb span { color: var(--text-secondary); }
+
+        .header-tabs {
+            display: flex;
+            gap: 4px;
+        }
+
+        .tab-btn {
+            padding: 8px 16px;
+            font-size: 9px;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover { color: var(--text-secondary); }
+
+        .tab-btn.active {
+            color: var(--gold);
+            border-color: var(--border);
+            background: var(--gold-glow);
+        }
+
+        .workspace {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px;
+        }
+
+        .workspace-inner {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        /* Sections */
+        .section { margin-bottom: 36px; }
+
+        .section-header {
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 12px;
+            font-weight: 400;
+            font-style: italic;
+            color: var(--gold);
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        .section-line {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, var(--border) 0%, transparent 100%);
+        }
+
+        /* Field Grid */
+        .field-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .field-grid.three { grid-template-columns: repeat(3, 1fr); }
+        .field-grid.four { grid-template-columns: repeat(4, 1fr); }
+
+        .field.full { grid-column: 1 / -1; }
+
+        label {
+            display: block;
+            font-size: 8px;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 14px;
+            font-size: 12px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--gold);
+            background: var(--gold-glow);
+        }
+
+        input::placeholder, textarea::placeholder { color: var(--text-muted); }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+            line-height: 1.6;
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23C9A86C' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 40px;
+        }
+
+        /* Chip Toggles */
+        .chip-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .chip {
+            padding: 8px 14px;
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .chip:hover {
+            border-color: var(--border-hover);
+            color: var(--text-primary);
+        }
+
+        .chip.active {
+            background: var(--gold-soft);
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        /* Generate Section */
+        .generate-section {
+            margin-top: 40px;
+            padding-top: 32px;
+            border-top: 1px solid var(--border);
+        }
+
+        .generate-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-generate {
+            flex: 1;
+            padding: 16px;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, var(--gold) 0%, #D4B87A 100%);
+            color: var(--bg-dark);
+            border: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(201, 168, 108, 0.25);
+        }
+
+        .btn-secondary {
+            padding: 16px 24px;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           RIGHT PANEL - OUTPUT & TOOLS
+        ═══════════════════════════════════════════════════════════════════ */
+        .right-panel {
+            background: var(--bg-card);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .panel-tab {
+            flex: 1;
+            padding: 14px;
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            text-align: center;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-bottom: 2px solid transparent;
+        }
+
+        .panel-tab:hover { color: var(--text-secondary); }
+
+        .panel-tab.active {
+            color: var(--gold);
+            border-bottom-color: var(--gold);
+            background: var(--gold-glow);
+        }
+
+        .panel-content {
+            flex: 1;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .panel-content.active { display: block; }
+
+        /* Output Panel */
+        .output-container { padding: 20px; }
+
+        .output-empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+
+        .output-box {
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            padding: 20px;
+            font-size: 11px;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.7);
+            font-family: 'SF Mono', Monaco, monospace;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 16px;
+        }
+
+        .output-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            flex: 1;
+            min-width: 100px;
+            padding: 10px;
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-action:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .btn-action.success {
+            background: var(--gold);
+            border-color: var(--gold);
+            color: var(--bg-dark);
+        }
+
+        /* Negative Prompt */
+        .negative-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .negative-label {
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .negative-box {
+            background: rgba(255, 100, 100, 0.05);
+            border: 1px solid rgba(255, 100, 100, 0.15);
+            padding: 14px;
+            font-size: 10px;
+            line-height: 1.7;
+            color: rgba(255, 150, 150, 0.8);
+            font-family: 'SF Mono', Monaco, monospace;
+        }
+
+        /* History & Favorites */
+        .list-container { padding: 16px; }
+
+        .list-empty {
+            text-align: center;
+            padding: 40px 16px;
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+
+        .list-item {
+            padding: 14px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .list-item:hover {
+            border-color: var(--border-hover);
+        }
+
+        .list-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .list-item-title {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .list-item-time {
+            font-size: 9px;
+            color: var(--text-muted);
+        }
+
+        .list-item-preview {
+            font-size: 10px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .list-item-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 8px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-small:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .btn-small.danger:hover {
+            border-color: #F87171;
+            color: #F87171;
+        }
+
+        /* Series Output */
+        .series-output {
+            padding: 16px;
+        }
+
+        .series-item {
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        .series-item-header {
+            padding: 12px 16px;
+            background: var(--gold-glow);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .series-item-num {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--gold);
+            letter-spacing: 0.1em;
+        }
+
+        .series-item-body {
+            padding: 14px 16px;
+            font-size: 10px;
+            line-height: 1.7;
+            color: rgba(255, 255, 255, 0.65);
+            font-family: 'SF Mono', Monaco, monospace;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           SCROLLBAR
+        ═══════════════════════════════════════════════════════════════════ */
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(201, 168, 108, 0.2); border-radius: 2px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(201, 168, 108, 0.4); }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           TOAST
+        ═══════════════════════════════════════════════════════════════════ */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--bg-card);
+            border: 1px solid var(--gold);
+            padding: 14px 24px;
+            font-size: 11px;
+            color: var(--gold);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.visible {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           ANIMATIONS
+        ═══════════════════════════════════════════════════════════════════ */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .workspace-inner { animation: fadeIn 0.4s ease; }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- ═══════════════════════════════════════════════════════════════════
+             LEFT SIDEBAR
+        ═══════════════════════════════════════════════════════════════════ -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h1>LUXE</h1>
+                <p>Prompt Studio v2</p>
+            </div>
+
+            <nav class="nav">
+                <!-- Lifestyle -->
+                <div class="nav-group">
+                    <div class="nav-label">Lifestyle</div>
+                    <div class="nav-item" onclick="loadPreset('cafe')"><span class="icon">☕</span>Café Culture</div>
+                    <div class="nav-item" onclick="loadPreset('bedroom')"><span class="icon">🛏</span>Bedroom Luxe</div>
+                    <div class="nav-item" onclick="loadPreset('rooftop')"><span class="icon">🌆</span>Rooftop Sunset</div>
+                    <div class="nav-item" onclick="loadPreset('restaurant')"><span class="icon">🍸</span>Nightlife Glam</div>
+                    <div class="nav-item" onclick="loadPreset('beach')"><span class="icon">🏖</span>Coastal Escape</div>
+                    <div class="nav-item" onclick="loadPreset('yacht')"><span class="icon">⛵</span>Yacht Life</div>
+                </div>
+
+                <!-- Boss Era -->
+                <div class="nav-group">
+                    <div class="nav-label">Boss Era</div>
+                    <div class="nav-item" onclick="loadPreset('office')"><span class="icon">🏢</span>Corner Office</div>
+                    <div class="nav-item" onclick="loadPreset('car')"><span class="icon">🚗</span>Luxury Drive</div>
+                    <div class="nav-item" onclick="loadPreset('airport')"><span class="icon">✈️</span>Jet Set</div>
+                    <div class="nav-item" onclick="loadPreset('meeting')"><span class="icon">💼</span>Power Meeting</div>
+                </div>
+
+                <!-- Street & Wellness -->
+                <div class="nav-group">
+                    <div class="nav-label">Street & Wellness</div>
+                    <div class="nav-item" onclick="loadPreset('street')"><span class="icon">🛍</span>Shopping District</div>
+                    <div class="nav-item" onclick="loadPreset('gym')"><span class="icon">🏋️</span>Athleisure</div>
+                    <div class="nav-item" onclick="loadPreset('spa')"><span class="icon">🧖</span>Spa Day</div>
+                    <div class="nav-item" onclick="loadPreset('morning')"><span class="icon">☀️</span>Morning Glow</div>
+                </div>
+
+                <!-- Seasonal Collections -->
+                <div class="nav-group">
+                    <div class="nav-label">Seasonal</div>
+                    <div class="nav-item" onclick="loadPreset('holiday')"><span class="icon">🎄</span>Holiday Glam</div>
+                    <div class="nav-item" onclick="loadPreset('summer')"><span class="icon">🌴</span>Summer Coastal</div>
+                    <div class="nav-item" onclick="loadPreset('fall')"><span class="icon">🍂</span>Fall Rich Mom</div>
+                    <div class="nav-item" onclick="loadPreset('nyfw')"><span class="icon">👠</span>Fashion Week</div>
+                </div>
+
+                <!-- Brand Collabs -->
+                <div class="nav-group">
+                    <div class="nav-label">Brand Collab</div>
+                    <div class="nav-item" onclick="loadPreset('beauty')"><span class="icon">💄</span>Beauty Campaign</div>
+                    <div class="nav-item" onclick="loadPreset('travel')"><span class="icon">🌍</span>Travel Partner</div>
+                    <div class="nav-item" onclick="loadPreset('wellness')"><span class="icon">🧘</span>Wellness Sponsor</div>
+                    <div class="nav-item" onclick="loadPreset('fashion')"><span class="icon">👗</span>Fashion Editorial</div>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="btn-sidebar" onclick="loadPreset('random')">✦ Surprise Me</button>
+                <button class="btn-sidebar primary" onclick="generateSeries()">Series Mode (5)</button>
+            </div>
+        </aside>
+
+        <!-- ═══════════════════════════════════════════════════════════════════
+             MAIN WORKSPACE
+        ═══════════════════════════════════════════════════════════════════ -->
+        <main class="main">
+            <div class="header">
+                <div class="breadcrumb"><span id="currentPreset">Select a vibe</span> / Configure</div>
+                <div class="header-tabs">
+                    <button class="tab-btn active" onclick="showTab('quick')">Quick</button>
+                    <button class="tab-btn" onclick="showTab('advanced')">Advanced</button>
+                </div>
+            </div>
+
+            <div class="workspace">
+                <div class="workspace-inner">
+                    <!-- QUICK TAB -->
+                    <div id="tab-quick">
+                        <!-- Platform & Aspect -->
+                        <div class="section">
+                            <div class="section-header">
+                                <div class="section-title">Platform & Output</div>
+                                <div class="section-line"></div>
+                            </div>
+                            <div class="field-grid three">
+                                <div class="field">
+                                    <label>Platform</label>
+                                    <select id="platform">
+                                        <option value="universal">Universal</option>
+                                        <option value="midjourney">Midjourney</option>
+                                        <option value="dalle">DALL-E</option>
+                                        <option value="stable">Stable Diffusion</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label>Aspect Ratio</label>
+                                    <select id="aspectRatio">
+                                        <option value="9:16">9:16 Stories</option>
+                                        <option value="4:5">4:5 Instagram</option>
+                                        <option value="1:1">1:1 Square</option>
+                                        <option value="2:3">2:3 Pinterest</option>
+                                        <option value="16:9">16:9 Wide</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label>Camera</label>
+                                    <select id="camera">
+                                        <option value="ARRI Alexa, Zeiss Otus 85mm">ARRI Cinematic</option>
+                                        <option value="Canon EOS R5, 35mm f/2.8">Canon Editorial</option>
+                                        <option value="Hasselblad X2D, 90mm">Hasselblad</option>
+                                        <option value="Sony A7R V, 85mm f/1.4">Sony Portrait</option>
+                                        <option value="50mm lens, ultra-sharp">Street 50mm</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Settings -->
+                        <div class="section">
+                            <div class="section-header">
+                                <div class="section-title">Expression & Lighting</div>
+                                <div class="section-line"></div>
+                            </div>
+                            <div class="field-grid">
+                                <div class="field">
+                                    <label>Expression</label>
+                                    <select id="expression">
+                                        <option value="soft confidence, subtle knowing smile">Soft Confidence</option>
+                                        <option value="sultry, lips slightly parted, intense gaze">Sultry Intense</option>
+                                        <option value="serene, eyes gently closed, peaceful">Serene Peaceful</option>
+                                        <option value="playful, genuine laugh, eyes sparkling">Playful Joy</option>
+                                        <option value="serious, powerful editorial intensity">Editorial Power</option>
+                                        <option value="mysterious, slight smirk, alluring">Mysterious Allure</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label>Lighting</label>
+                                    <select id="lighting">
+                                        <option value="warm golden hour sunlight, soft directional rays, flattering dimension">Golden Hour</option>
+                                        <option value="soft diffused window light, natural and airy">Window Light</option>
+                                        <option value="sharp cinematic flash, dramatic but flattering">Cinematic Flash</option>
+                                        <option value="ambient neon glow, moody editorial">Neon Mood</option>
+                                        <option value="bright midday daylight, direct sun creating contrast">Midday Sun</option>
+                                        <option value="warm low-light ambiance, focused soft lighting">Low Light Luxe</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label>Framing</label>
+                                    <select id="framing">
+                                        <option value="mid-shot, waist up">Mid-shot</option>
+                                        <option value="close-up portrait, face and shoulders">Close-up</option>
+                                        <option value="full body, head to toe">Full Body</option>
+                                        <option value="over-the-shoulder angle">Over-shoulder</option>
+                                        <option value="slightly below eye level, angled upward">Low Angle</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label>Hair</label>
+                                    <select id="hair">
+                                        <option value="dark black, short voluminous blow-out, full at crown, soft rounded ends">Signature Blow-out</option>
+                                        <option value="wet-look wavy ponytail, sleek at crown, glossy waves">Wet-look Ponytail</option>
+                                        <option value="slicked back low bun, clean polished finish">Sleek Low Bun</option>
+                                        <option value="loose beachy waves, natural texture">Beachy Waves</option>
+                                        <option value="sleek straight middle part, glass-like shine">Glass Hair</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Scene Details -->
+                        <div class="section">
+                            <div class="section-header">
+                                <div class="section-title">Scene Details</div>
+                                <div class="section-line"></div>
+                            </div>
+                            <div class="field full">
+                                <label>Location</label>
+                                <input type="text" id="location" placeholder="a chic European café terrace...">
+                            </div>
+                            <div class="field full" style="margin-top:16px">
+                                <label>Outfit</label>
+                                <textarea id="outfit" placeholder="oversized cream cashmere sweater, tailored trousers..."></textarea>
+                            </div>
+                            <div class="field full" style="margin-top:16px">
+                                <label>Pose</label>
+                                <input type="text" id="pose" placeholder="seated casually, one leg crossed...">
+                            </div>
+                            <div class="field full" style="margin-top:16px">
+                                <label>Background & Props</label>
+                                <input type="text" id="background" placeholder="designer bag, coffee cup, soft city backdrop...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ADVANCED TAB -->
+                    <div id="tab-advanced" style="display:none">
+                        <!-- Color Palette -->
+                        <div class="section">
+                            <div class="section-header">
+                                <div class="section-title">Color Palette</div>
+                                <div class="section-line"></div>
+                            </div>
+                            <div class="chip-group" id="colorPalette">
+                                <button class="chip active" data-value="natural">Natural Tones</button>
+                                <button class="chip" data-value="warm">Warm & Golden</button>
+                                <button class="chip" data-value="cool">Cool & Muted</button>
+                                <button class="chip" data-value="mono">Monochromatic</button>
+                                <button class="chip" data-value="jewel">Jewel Tones</button>
+                                <button class="chip" data-value="pastel">Soft Pastels</button>
+                                <button class="chip" data-value="noir">Film Noir</button>
+                            </div>
+                        </div>
+
+                        <!-- Time of Day -->
+                        <div class="section">
+                            <div class="section-header">
+                                <div class="section-title">Time of Day</div>
+                                <div class="section-line"></div>
+                            </div>
+                            <div class="chip-group" id="timeOfDay">
+                                <button class="chip" data-value="dawn">Dawn</button>
+                                <button class="chip active" data-value="golden">Golden Hour</button>
+                                <button class="chip" data-value="midday">Midday</button>
+                                <button class="chip" data-value="blue">Blue Hour</button>
+                                <button class="chip" data-value="twilight">Twilight</button>
+                                <button class="chip" data-value="night">Night</button>
+                            </div>
+                        </div>
+
+                        <!-- Weather / Atmosphere -->
+                        <div class="section">
+                            <div class="section-header">
+                                <div class="section-title">Atmosphere</div>
+                                <div class="section-line"></div>
+                            </div>
+                            <div class="chip-group" id="atmosphere">
+                                <button class="chip active" data-value="clear">Clear & Crisp</button>
+                                <button class="chip" data-value="misty">Misty Morning</button>
+                                <button class="chip" data-value="rain">Rain on Windows</button>
+                                <button class="chip" data-value="overcast">Soft Overcast</button>
+                                <button class="chip" data-value="hazy">Golden Haze</button>
+                                <button class="chip" data-value="snow">Light Snow</button>
+                            </div>
+                        </div>
+
+                        <!-- Makeup -->
+                        <div class="section">
+                            <div class="section-header">
+                                <div class="section-title">Makeup Look</div>
+                                <div class="section-line"></div>
+                            </div>
+                            <div class="chip-group" id="makeup">
+                                <button class="chip active" data-value="soft">Soft Glam</button>
+                                <button class="chip" data-value="full">Full Glam</button>
+                                <button class="chip" data-value="clean">Clean Girl</button>
+                                <button class="chip" data-value="bronze">Bronze Goddess</button>
+                                <button class="chip" data-value="editorial">Editorial Bold</button>
+                                <button class="chip" data-value="natural">Barely There</button>
+                            </div>
+                        </div>
+
+                        <!-- Mood Override -->
+                        <div class="section">
+                            <div class="section-header">
+                                <div class="section-title">Mood Override</div>
+                                <div class="section-line"></div>
+                            </div>
+                            <div class="field full">
+                                <input type="text" id="mood" placeholder="quiet luxury, effortless elegance...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Generate -->
+                    <div class="generate-section">
+                        <div class="generate-row">
+                            <button class="btn-generate" onclick="generatePrompt()">Generate Prompt</button>
+                            <button class="btn-secondary" onclick="generateAB()">A/B Variants</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ═══════════════════════════════════════════════════════════════════
+             RIGHT PANEL
+        ═══════════════════════════════════════════════════════════════════ -->
+        <aside class="right-panel">
+            <div class="panel-tabs">
+                <button class="panel-tab active" onclick="showPanel('output')">Output</button>
+                <button class="panel-tab" onclick="showPanel('history')">History</button>
+                <button class="panel-tab" onclick="showPanel('favorites')">Saved</button>
+            </div>
+
+            <!-- Output Panel -->
+            <div class="panel-content active" id="panel-output">
+                <div class="output-container">
+                    <div class="output-empty" id="outputEmpty">
+                        Generate a prompt to see it here
+                    </div>
+                    <div id="outputContent" style="display:none">
+                        <div class="output-box" id="outputBox"></div>
+                        <div class="output-actions">
+                            <button class="btn-action" onclick="copyFull()">Copy Full</button>
+                            <button class="btn-action" onclick="copyScene()">Scene Only</button>
+                            <button class="btn-action" onclick="saveFavorite()">★ Save</button>
+                        </div>
+                        <div class="negative-section">
+                            <div class="negative-label">Negative Prompt</div>
+                            <div class="negative-box" id="negativeBox"></div>
+                            <button class="btn-action" style="margin-top:10px;width:100%" onclick="copyNegative()">Copy Negative</button>
+                        </div>
+                    </div>
+
+                    <!-- Series Output -->
+                    <div id="seriesOutput" style="display:none"></div>
+                </div>
+            </div>
+
+            <!-- History Panel -->
+            <div class="panel-content" id="panel-history">
+                <div class="list-container" id="historyList">
+                    <div class="list-empty">No history yet</div>
+                </div>
+            </div>
+
+            <!-- Favorites Panel -->
+            <div class="panel-content" id="panel-favorites">
+                <div class="list-container" id="favoritesList">
+                    <div class="list-empty">No saved prompts yet</div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="toast" id="toast">Copied to clipboard</div>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════════════════════════
+        // FRAMEWORK CONSTANTS
+        // ═══════════════════════════════════════════════════════════════════════════════
+
+        const IDENTITY_LOCK = `🔒 IDENTITY LOCK (always keep this at the top)
+
+Use the exact same woman from my established reference images. Do not change her identity. Her facial structure, bone structure, eye shape, nose, lips, jawline, and proportions must remain identical. Preserve her unique facial features and realism. No face drift, no new person, no beauty standard replacement. Maintain consistency across all future generations.`;
+
+        const LOCKED_ACCESSORIES = `She ALWAYS wears a 7 carat solitaire oval diamond with a thin white gold band on her right ring finger, a gold women's Rolex Day-Date 36 watch on her right wrist, and a Van Cleef & Arpels Vintage Alhambra bracelet, 5 motifs and a Cartier Love Bangle 4 Diamond 17 both on her left wrist AT ALL TIMES. Her earrings are always Cartier LOVE hoop gold earrings, classic model, 2 diamonds.`;
+
+        const SKIN_BLOCK = `Skin detail: tiny undereye creases, peach fuzz, pores on cheeks and forehead, glowy but real. Skin finish with visible pores, micro skin texture, and soft peach fuzz on her face, sharp realistic eye and skin detail.`;
+
+        const HAIR_BLOCK = `Her hair is ultra-detailed with natural strand separation, subtle flyaways, soft root shadows, and visible scalp detail.`;
+
+        // Negative prompts by scene type
+        const NEGATIVE_PROMPTS = {
+            base: "bad anatomy, bad hands, missing fingers, extra fingers, fused fingers, too many fingers, mutated hands, poorly drawn hands, poorly drawn face, deformed, blurry, bad proportions, extra limbs, cloned face, disfigured, gross proportions, malformed limbs, missing arms, missing legs, extra arms, extra legs, long neck, username, watermark, signature, text, logo",
+            realism: "plastic skin, over-smoothed skin, airbrushed, fake looking, uncanny valley, mannequin, wax figure, 3d render, cgi, cartoon, anime, illustration, painting, drawing, sketch",
+            photography: "bad lighting, flat lighting, harsh shadows, overexposed, underexposed, grainy, noisy, low resolution, pixelated, compression artifacts, motion blur, out of focus",
+            fashion: "wrinkled clothes, ill-fitting clothes, cheap fabric, costume jewelry, tacky, unflattering pose, awkward pose, stiff pose"
+        };
+
+        // Color palette modifiers
+        const COLOR_MODIFIERS = {
+            natural: "natural color grading, true-to-life tones",
+            warm: "warm golden color grading, amber highlights, cozy tones",
+            cool: "cool muted color grading, soft blue undertones, desaturated",
+            mono: "monochromatic color palette, tonal harmony, single color family",
+            jewel: "rich jewel tones, deep saturated colors, luxurious hues",
+            pastel: "soft pastel color palette, dreamy muted tones",
+            noir: "high contrast black and white with selective color, film noir aesthetic"
+        };
+
+        // Time of day modifiers
+        const TIME_MODIFIERS = {
+            dawn: "early dawn light, soft pink and purple hues, quiet atmosphere",
+            golden: "golden hour lighting, warm sun rays, long shadows",
+            midday: "bright midday sun, crisp shadows, vibrant clarity",
+            blue: "blue hour, soft twilight glow, ambient city lights beginning",
+            twilight: "twilight atmosphere, deep blue sky, warm artificial lights",
+            night: "nighttime, artificial lighting, city lights, dramatic contrast"
+        };
+
+        // Atmosphere modifiers
+        const ATMOSPHERE_MODIFIERS = {
+            clear: "clear crisp air, sharp details, clean atmosphere",
+            misty: "soft morning mist, ethereal atmosphere, diffused light",
+            rain: "rain on windows, wet surfaces reflecting light, cozy indoor warmth",
+            overcast: "soft overcast sky, even diffused lighting, no harsh shadows",
+            hazy: "golden haze, dreamy atmosphere, soft focus background",
+            snow: "light snowfall, winter atmosphere, soft white tones"
+        };
+
+        // Makeup descriptions
+        const MAKEUP_STYLES = {
+            soft: "softly defined eyes, neutral tones, warm blush, glossy lips, natural lashes",
+            full: "sculpted brows, soft smoky eyes, winged liner, long lashes, bronzed skin, luminous highlight, satin lips",
+            clean: "minimal makeup, glowing skin, brushed brows, soft pink lips, dewy finish",
+            bronze: "bronzed glow, feathered brows, defined lashes, nude-pink glossy lips",
+            editorial: "statement editorial makeup, artistic precision, bold creative choice",
+            natural: "barely-there makeup, enhanced natural beauty, fresh-faced glow"
+        };
+
+        // Platform-specific formatting
+        const PLATFORM_FORMAT = {
+            universal: (prompt, ar) => prompt,
+            midjourney: (prompt, ar) => `${prompt} --ar ${ar} --style raw --s 250`,
+            dalle: (prompt, ar) => prompt,
+            stable: (prompt, ar) => `${prompt}\n\nNegative prompt: ${buildNegativePrompt()}`
+        };
+
+        // ═══════════════════════════════════════════════════════════════════════════════
+        // PRESET DATA (condensed for space - same structure as v1)
+        // ═══════════════════════════════════════════════════════════════════════════════
+
+        const PRESETS = {
+            // LIFESTYLE
+            cafe: {
+                name: "Café Culture",
+                locations: ["a chic European café terrace with woven bistro chairs, ceramic cups, soft morning light", "an intimate Parisian corner café with marble countertops, vintage brass fixtures", "a minimalist Japanese kissaten with clean wooden surfaces, handcrafted ceramics", "a sun-drenched Italian piazza café with terracotta tiles, olive trees"],
+                outfits: ["oversized cream knit sweater, wide-leg tailored trousers in ivory, ballet flats", "camel cashmere turtleneck, high-waisted chocolate trousers, tan loafers, silk scarf", "crisp white linen button-down, navy trousers, nude pointed mules", "soft grey cardigan over silk camisole, pleated cream midi skirt"],
+                poses: ["seated at table, legs tucked to one side, gazing off while people-watching", "cradling ceramic cup, elbow on table, chin tilted upward", "leaning back with quiet confidence, one arm draped over chair", "mid-sip of espresso, eyes glancing over the rim"],
+                backgrounds: ["blurred city architecture, vintage cars, soft focus", "fresh croissant, leather-bound book, morning newspaper", "small vase with single stem, designer sunglasses on table"],
+                moods: ["soft living, quiet luxury, 'life in soft mode'", "European ease, intellectual elegance", "contemplative calm, sophisticated simplicity"]
+            },
+            bedroom: {
+                name: "Bedroom Luxe",
+                locations: ["modern luxury bedroom, minimal décor, neutral tones, crisp white linens", "Parisian apartment bedroom, ornate moldings, antique mirror, silk drapes", "minimalist penthouse bedroom, floor-to-ceiling windows, city view", "boutique hotel suite, velvet headboard, brass accents, white orchids"],
+                outfits: ["white textured robe loosely wrapped, shoulder exposed", "silk slip dress in champagne, delicate lace trim, bare feet", "oversized boyfriend shirt in crisp white, top buttons undone", "matching silk pajama set in soft blush, relaxed fit"],
+                poses: ["seated on edge of bed, shoulders angled toward camera", "lying against plush pillows, one arm above head", "standing by window, silhouette backlit, looking over shoulder", "sitting cross-legged, coffee cup in hands, intimate"],
+                backgrounds: ["soft morning light through sheer curtains, unmade luxe linens", "minimalist nightstand with fresh flowers, designer lamp", "breakfast tray with fresh fruit, scattered magazines"],
+                moods: ["confident, sensual, quietly powerful", "intimate morning ritual, soft and unhurried", "effortless beauty, natural sensuality"]
+            },
+            rooftop: {
+                name: "Rooftop Sunset",
+                locations: ["luxury rooftop terrace at golden hour, city skyline glittering, string lights", "penthouse rooftop garden at sunset, lush greenery, panoramic views", "hotel rooftop lounge at dusk, fire pit, plush seating", "private rooftop pool at sunset, cabanas, city lights below"],
+                outfits: ["silk slip dress in champagne gold, delicate straps, bias cut", "tailored wide-leg jumpsuit in cream, plunging neckline", "flowing maxi dress in sunset coral, one shoulder", "structured blazer dress in black, sharp shoulders"],
+                poses: ["leaning against railing, wind in hair, looking over shoulder", "seated on modern sofa, legs tucked, champagne flute in hand", "standing against skyline, one hand on hip, powerful", "mid-laugh, candid, golden light catching profile"],
+                backgrounds: ["golden hour skyline, warm light on glass buildings", "string lights twinkling, city transitioning to night", "champagne in ice bucket, designer clutch on side table"],
+                moods: ["golden hour magic, celebration of success", "main character energy, sunset sophistication", "power and grace, elevated evening"]
+            },
+            restaurant: {
+                name: "Nightlife Glam",
+                locations: ["upscale cocktail lounge, deep red ambient lighting, plush booth", "exclusive members club, velvet interiors, candlelit tables", "Michelin-star restaurant private room, dramatic lighting", "rooftop bar with city views, sleek modern design"],
+                outfits: ["fitted red lace bodycon dress, structured cups, matching nails", "black sequined mini dress, long sleeves, plunging back", "emerald green silk slip dress, cowl neckline", "structured black blazer as dress, bold and confident"],
+                poses: ["seated sideways in booth, elbow on seat back, holding martini glass", "leaning forward at table, chin on hand, direct eye contact", "standing at bar, looking over shoulder with knowing smile", "mid-conversation, animated but elegant, champagne gesturing"],
+                backgrounds: ["warm glowing elements, dim intimate atmosphere", "candles on table, premium spirits visible, velvet curtains", "city lights through window, intimate table setting"],
+                moods: ["sultry elegant luxe nightlife", "mysterious allure, confident femininity", "glamorous night out, magnetic presence"]
+            },
+            beach: {
+                name: "Coastal Escape",
+                locations: ["pristine white sand beach, turquoise water, cabanas, palm trees", "private beach club, teak loungers, white umbrellas, Mediterranean", "secluded cove at golden hour, dramatic cliffs", "Maldives overwater villa deck, endless ocean horizon"],
+                outfits: ["elegant white linen cover-up, luxury swimwear underneath", "crochet beach dress in cream over sleek one-piece, sun hat", "silk sarong in sunset colors, simple bikini top", "flowing kaftan in soft blue, resort elegance"],
+                poses: ["walking along waterline, looking back, feet in waves", "lounging on beach bed, one knee up, hand shading eyes", "seated on rocks at water's edge, serene expression", "standing at water's edge, arms lifted, enjoying breeze"],
+                backgrounds: ["turquoise water to horizon, white sand, palm shadows", "luxury cabana with flowing curtains, tropical drinks", "dramatic cliff backdrop, golden light on water"],
+                moods: ["barefoot luxury, seaside serenity", "coastal elegance, salt-kissed sophistication", "freedom and ease, natural beauty"]
+            },
+            yacht: {
+                name: "Yacht Life",
+                locations: ["deck of luxury yacht, ocean horizon, teak flooring, white seating", "yacht stern at sunset, Monaco coastline in distance", "superyacht bow, wind in hair, endless Mediterranean", "yacht interior salon, cream leather, panoramic windows"],
+                outfits: ["flowing white linen pants, cropped knit top, bare feet, gold jewelry", "nautical striped midi dress, espadrille wedges, silk scarf headband", "cream silk matching set, loose fitting, sailing chic", "high-waisted white shorts, navy linen blouse knotted"],
+                poses: ["lounging on deck seating, wind in hair, carefree", "standing at bow, arms on railing, gazing at horizon", "seated on yacht stairs, legs extended, champagne in hand", "leaning against mast, casual elegance"],
+                backgrounds: ["endless blue ocean, white yacht details, golden sunset", "coastal town in distance, other yachts soft focus", "champagne flutes on teak table, throw blankets"],
+                moods: ["Mediterranean dream, effortless wealth", "jet-set lifestyle, nautical sophistication", "freedom on water, wind-swept glamour"]
+            },
+
+            // BOSS ERA
+            office: {
+                name: "Corner Office",
+                locations: ["corner office in modern high-rise, floor-to-ceiling windows, city view", "creative agency workspace, curated art, designer furniture", "sleek glass-walled executive office, awards visible", "converted loft office, exposed brick, industrial modern"],
+                outfits: ["structured black blazer, silk cream blouse, tailored trousers, heels", "cream cashmere sweater tucked into wide-leg trousers, gold jewelry", "sleek black turtleneck dress, statement belt, designer heels", "camel blazer over white tee, fitted trousers, loafers"],
+                poses: ["seated at desk leaning forward, hands clasped, confident", "standing by window, arms crossed, city reflected", "perched on desk edge, legs crossed, relaxed authority", "walking through office, mid-stride, purpose and power"],
+                backgrounds: ["city skyline, minimalist desk with MacBook, white orchids", "curated bookshelf, designer lamp, subtle art pieces", "awards tastefully displayed, leather agenda on desk"],
+                moods: ["boss energy, quiet power, feminine leadership", "creative director confidence, understated authority", "mogul mindset, elegant ambition"]
+            },
+            car: {
+                name: "Luxury Drive",
+                locations: ["inside Bentley or Rolls Royce, cream leather, ambient lighting", "Mercedes-Maybach backseat, champagne holder, city lights", "vintage Porsche 911, tan leather, coastal highway", "Range Rover interior, camel leather, countryside estate"],
+                outfits: ["tailored blazer over silk camisole, gold jewelry catching light", "cashmere coat draped over shoulders, elegant scarf, leather gloves", "sleek black dress, designer sunglasses pushed up, red lip", "cream knit set, minimal jewelry, effortless travel attire"],
+                poses: ["seated in back, one leg crossed, looking out window pensively", "leaning forward, checking phone, busy and important", "relaxed against leather, one hand on window, serene", "turning from driver's seat, confident smile at camera"],
+                backgrounds: ["city lights through tinted windows, subtle interior glow", "coastal road through window, golden hour", "estate gates and manicured hedges through windshield"],
+                moods: ["on the move, elevated lifestyle in transit", "boss moves, chauffeured luxury", "coastal escape, freedom and style"]
+            },
+            airport: {
+                name: "Jet Set",
+                locations: ["private jet interior, cream leather, champagne service, clouds below", "first-class lounge, designer furniture, runway view", "private terminal lobby, personal concierge", "jet bridge to private aircraft, exclusive departure"],
+                outfits: ["cashmere travel set in soft grey, silk scarf, designer carry-on", "tailored camel coat over all-black, oversized sunglasses, leather tote", "cream knit matching set, comfortable yet chic, gold jewelry", "black blazer, white tee, perfect jeans, pristine white sneakers"],
+                poses: ["seated by window on jet, champagne in hand, clouds below", "walking through lounge with carry-on, mid-stride elegance", "seated in lounge chair, legs crossed, scrolling phone", "standing at window watching planes, reflective moment"],
+                backgrounds: ["private jet cabin details, plush seating, champagne service", "runway and aircraft through windows, modern furniture", "designer luggage stacked, boarding pass visible"],
+                moods: ["jet-set lifestyle, travel in luxury", "always on the move, elevated nomad", "above the clouds, untouchable elegance"]
+            },
+            meeting: {
+                name: "Power Meeting",
+                locations: ["sleek boardroom, glass table, city views, fresh flowers", "private dining room at upscale restaurant, business lunch", "modern co-working private room, minimalist design", "hotel lobby lounge meeting area, designer furniture"],
+                outfits: ["sharp navy blazer, white silk blouse, tailored trousers, statement watch", "cream power suit, structured shoulders, minimal jewelry", "black cashmere sweater, high-waisted trousers, designer heels", "sleek dress in deep burgundy, confident silhouette"],
+                poses: ["seated at head of table, hands clasped, commanding", "leaning forward engaged in conversation, pen in hand", "standing presenting to room, confident gesture", "reviewing documents, reading glasses on, focused"],
+                backgrounds: ["presentation screen visible, executives soft blurred", "leather portfolio, premium pen, coffee service", "city skyline through windows, modern art on walls"],
+                moods: ["boardroom boss, strategic mind, graceful authority", "deal-making energy, feminine power", "leadership presence, commanding respect"]
+            },
+
+            // STREET & WELLNESS
+            street: {
+                name: "Shopping District",
+                locations: ["outside high-end boutique, luxury storefronts in background", "Rodeo Drive or Bond Street, designer window displays", "European shopping arcade, marble floors, luxury brands", "SoHo cobblestone street, cast-iron architecture"],
+                outfits: ["fitted ribbed polo buttoned halfway, wide-leg denim, leather slides", "oversized blazer, bike shorts, white sneakers, designer bag", "slip dress over white tee, leather jacket, ankle boots", "matching knit set in neutral, comfortable flats, crossbody bag"],
+                poses: ["seated on bench, coffee in hand, shopping bags beside", "walking confidently, mid-stride, bags swinging", "hailing cab, arm raised, urban elegance", "leaning against storefront, scrolling phone casually"],
+                backgrounds: ["designer boutique windows, clean city architecture", "shopping bags from luxury brands, coffee cup", "taxi pulling up, city bustle soft behind"],
+                moods: ["cool-girl confidence, casual wealth, off-duty", "shopping day energy, effortless street style", "urban sophistication, city native elegance"]
+            },
+            gym: {
+                name: "Athleisure",
+                locations: ["high-end private gym, minimalist space, natural light", "boutique Pilates studio, reformer equipment, soft lighting", "luxury apartment gym, floor-to-ceiling mirrors, city view", "yoga studio, wooden floors, plants, serene atmosphere"],
+                outfits: ["matching luxury activewear in neutral, sports bra, high-waisted leggings", "designer tennis dress, clean lines, sporty chic", "oversized cropped hoodie, sculpt leggings, designer sneakers", "ribbed unitard in muted color, cropped jacket"],
+                poses: ["mid-workout pause, hand on hip, confident, slight glow", "stretching at barre, elongated and graceful", "rolling up yoga mat, serene post-practice", "seated on reformer, composed and centered"],
+                backgrounds: ["clean equipment, plants, natural light streaming", "mirrors reflecting space, minimal aesthetic", "yoga blocks and mat, water bottle, airpods"],
+                moods: ["wellness warrior, strong and feminine", "self-care ritual, body confident", "disciplined elegance, athletic grace"]
+            },
+            spa: {
+                name: "Spa Day",
+                locations: ["luxury spa relaxation room, zen décor, water features", "private treatment room, massage table, candles, orchids", "resort spa terrace, robes, tea service, mountain views", "thermal bath area, steam rising, stone surfaces"],
+                outfits: ["plush white spa robe loosely tied, bare shoulders", "silk slip with robe open, hair in towel wrap", "matching spa set in soft blush, comfortable elegance", "simple white tank and linen pants, barefoot, fresh-faced"],
+                poses: ["reclining on lounger, eyes closed, complete relaxation", "seated in meditation pose, hands on knees, peaceful", "holding tea cup with both hands, breathing in steam", "being wrapped in treatment, surrendered to care"],
+                backgrounds: ["orchids and candles, soft ambient lighting", "tea service on tray, cucumber water, rolled towels", "nature visible through window, zen garden"],
+                moods: ["total restoration, luxury self-care", "wellness retreat, pampered perfection", "sacred pause, intentional rest"]
+            },
+            morning: {
+                name: "Morning Glow",
+                locations: ["penthouse kitchen at sunrise, marble counters, city waking", "bedroom doorway, morning light streaming, coffee in hand", "balcony at dawn, robe flowing, fresh air moment", "bright breakfast nook, fresh flowers, morning papers"],
+                outfits: ["silk pajama set slightly disheveled, bare feet, natural hair", "oversized sweater falling off shoulder, sleep shorts", "flowing robe open over simple slip, morning ease", "simple white tee and underwear, authentically undone"],
+                poses: ["holding coffee with both hands, first sip of day", "stretching by window, arms above head, waking up", "leaning against counter, scrolling phone, natural", "sitting on bed edge, just woken, beautifully disheveled"],
+                backgrounds: ["sunrise colors through window, steam from cup", "unmade bed visible, soft morning light flooding", "breakfast prep in progress, fresh fruit"],
+                moods: ["morning person energy, fresh start, natural beauty", "quiet beginning, before the world wakes", "authentic moment, unfiltered glow"]
+            },
+
+            // SEASONAL
+            holiday: {
+                name: "Holiday Glam",
+                locations: ["luxury living room with elegant Christmas tree, fireplace glow", "upscale holiday party venue, champagne towers, twinkling lights", "cozy cabin interior, snow visible outside, warm lighting", "New Year's Eve rooftop, city lights, midnight approaching"],
+                outfits: ["deep red velvet dress, elegant cut, statement jewelry", "black sequined gown, plunging back, diamond accessories", "cream cashmere set with gold accents, festive elegance", "emerald green silk dress, holiday sophistication"],
+                poses: ["seated by fireplace, champagne in hand, warm glow", "dancing at party, mid-twirl, joy and elegance", "standing by tree, adjusting ornament, intimate moment", "looking up at fireworks, awe and celebration"],
+                backgrounds: ["twinkling tree lights, wrapped gifts, fireplace", "champagne glasses, holiday decorations, festive crowd", "snow falling outside window, cozy interior warmth"],
+                moods: ["festive elegance, holiday magic, warm celebration", "glamorous New Year's energy, champagne toast", "cozy luxury, intimate holiday gathering"]
+            },
+            summer: {
+                name: "Summer Coastal",
+                locations: ["Amalfi Coast terrace overlooking sea, lemon trees", "Hamptons beach house porch, white furniture, ocean view", "Greek island villa, white walls, blue accents, Mediterranean", "French Riviera promenade, palm trees, azure water"],
+                outfits: ["flowing white linen dress, strappy sandals, sun hat", "colorful printed silk kaftan, gold sandals, layered jewelry", "crisp white shorts, blue striped top, espadrilles", "elegant swimsuit cover-up, oversized sunglasses, raffia bag"],
+                poses: ["leaning on terrace railing, wind in hair, sea below", "walking along boardwalk, sandals in hand, carefree", "seated at outdoor table, fresh seafood and wine", "lounging on daybed, book in hand, ocean breeze"],
+                backgrounds: ["turquoise Mediterranean water, white architecture", "beach umbrellas, sailing boats, summer haze", "fresh lemons on table, coastal landscape"],
+                moods: ["endless summer luxury, coastal freedom", "Mediterranean dream, effortless vacation", "sun-kissed sophistication, holiday bliss"]
+            },
+            fall: {
+                name: "Fall Rich Mom",
+                locations: ["New England estate, fall foliage, stone walls", "European countryside, vineyards in autumn colors", "upscale farmers market, pumpkins, seasonal flowers", "cozy library with fireplace, leather chairs, warm lighting"],
+                outfits: ["camel cashmere coat, burgundy scarf, riding boots", "cream chunky knit sweater, brown leather pants, suede boots", "plaid blazer, cream turtleneck, tailored trousers", "long cardigan coat, cashmere layers, ankle boots"],
+                poses: ["walking through fallen leaves, holding coffee, content", "selecting produce at market, basket over arm", "seated by fire with book, blanket draped, cozy", "standing in vineyard, wind moving scarf, contemplative"],
+                backgrounds: ["golden and red fall foliage, stone architecture", "pumpkins and autumn flowers, warm afternoon light", "crackling fire, leather-bound books, warm interior"],
+                moods: ["rich mom autumn aesthetic, cozy elegance", "harvest season sophistication, warm tones", "fall in New England, timeless luxury"]
+            },
+            nyfw: {
+                name: "Fashion Week",
+                locations: ["front row at runway show, dramatic lighting", "backstage fashion week, models and makeup visible", "outside show venue, street style photographers", "designer showroom, racks of couture, exclusive preview"],
+                outfits: ["avant-garde designer look, statement silhouette", "all-black editorial outfit, architectural pieces", "bold print mixing, high-fashion confidence", "classic tailoring with unexpected twist, industry insider"],
+                poses: ["seated front row, watching runway, perfectly composed", "walking outside show, photographers capturing", "reviewing designs in showroom, discerning eye", "backstage moment, checking phone, industry energy"],
+                backgrounds: ["runway lighting, fashionable crowd, minimal backdrop", "photographers, other editors and buyers", "clothing racks, mood boards, creative chaos"],
+                moods: ["fashion industry insider, effortless cool", "editorial confidence, trendsetter energy", "creative visionary, sartorial excellence"]
+            },
+
+            // BRAND COLLAB
+            beauty: {
+                name: "Beauty Campaign",
+                locations: ["clean white studio, professional beauty lighting", "luxury bathroom vanity, elegant products displayed", "soft natural backdrop, focus entirely on subject", "minimalist space with single product feature"],
+                outfits: ["simple elegant top or off-shoulder, skin is the focus", "silk robe slightly open, beauty campaign aesthetic", "minimal styling, jewelry and accessories understated", "clean lines, nothing competing with beauty focus"],
+                poses: ["applying product with elegant hand positioning", "close-up portrait, flawless skin catching light", "looking in mirror, self-care ritual moment", "product held near face, natural integration"],
+                backgrounds: ["clean seamless backdrop, professional lighting", "luxury skincare products artfully arranged", "soft natural elements, spa-like atmosphere"],
+                moods: ["luxury beauty brand campaign, aspirational skincare", "flawless radiance, product integration", "self-care ritual, elevated beauty moment"]
+            },
+            travel: {
+                name: "Travel Partner",
+                locations: ["luxury hotel lobby, stunning architecture, arrival moment", "airplane first class cabin, champagne service", "iconic destination backdrop, recognizable landmark", "boutique hotel room, beautiful view, unpacking"],
+                outfits: ["chic travel outfit, comfortable but polished", "destination-appropriate luxury attire", "hotel robe moment, arrived and relaxing", "adventure-ready but still elevated style"],
+                poses: ["walking through lobby with luggage, confident arrival", "gazing out plane window, peaceful travel moment", "standing before landmark, genuine wonder", "on hotel balcony, taking in the view"],
+                backgrounds: ["stunning hotel interior, impressive architecture", "clouds through plane window, first class details", "famous landmark, travel destination aesthetic"],
+                moods: ["luxury travel lifestyle, sponsored destination", "jet-set aesthetic, wanderlust elevation", "hotel partnership energy, aspirational stay"]
+            },
+            wellness: {
+                name: "Wellness Sponsor",
+                locations: ["serene meditation space, natural elements", "high-end fitness studio, clean aesthetic", "outdoor wellness retreat, nature surrounding", "home wellness corner, curated calm space"],
+                outfits: ["premium activewear, wellness brand aesthetic", "comfortable luxury loungewear, health-conscious style", "yoga attire, clean and aligned", "athleisure that transitions from workout to life"],
+                poses: ["meditation pose, eyes closed, inner peace", "mid-yoga flow, strong and graceful", "holding wellness product naturally", "journaling or self-reflection moment"],
+                backgrounds: ["plants and natural elements, calming space", "clean minimal wellness studio", "nature retreat setting, peaceful surroundings"],
+                moods: ["wellness lifestyle integration, healthy luxury", "mind-body balance, sponsored serenity", "holistic health aesthetic, brand alignment"]
+            },
+            fashion: {
+                name: "Fashion Editorial",
+                locations: ["high-fashion studio with dramatic lighting", "architectural location, interesting angles and lines", "urban rooftop, fashion-forward setting", "art gallery or museum, cultural backdrop"],
+                outfits: ["designer runway piece, editorial styling", "bold fashion-forward look, statement making", "haute couture or high fashion, editorial quality", "unexpected styling, fashion risk-taking"],
+                poses: ["high-fashion pose, elongated and dramatic", "movement shot, fabric flowing, dynamic", "powerful stance, editorial confidence", "artistic positioning, fashion photography standard"],
+                backgrounds: ["dramatic studio lighting, editorial backdrop", "architectural elements, strong lines", "artistic setting, museum or gallery quality"],
+                moods: ["high fashion editorial, magazine quality", "designer campaign energy, aspirational style", "fashion-forward confidence, industry standard"]
+            }
+        };
+
+        // ═══════════════════════════════════════════════════════════════════════════════
+        // STATE
+        // ═══════════════════════════════════════════════════════════════════════════════
+
+        let history = [];
+        let favorites = [];
+        let currentPrompt = '';
+        let currentSceneOnly = '';
+        let currentNegative = '';
+
+        // ═══════════════════════════════════════════════════════════════════════════════
+        // UTILITIES
+        // ═══════════════════════════════════════════════════════════════════════════════
+
+        const randomFrom = arr => arr[Math.floor(Math.random() * arr.length)];
+        const getChipValue = id => document.querySelector(`#${id} .chip.active`)?.dataset.value || '';
+        const showToast = msg => { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('visible'); setTimeout(() => t.classList.remove('visible'), 2000); };
+
+        // Chip toggle handler
+        document.querySelectorAll('.chip-group').forEach(group => {
+            group.querySelectorAll('.chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    group.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+                    chip.classList.add('active');
+                });
+            });
+        });
+
+        // ═══════════════════════════════════════════════════════════════════════════════
+        // TAB & PANEL SWITCHING
+        // ═══════════════════════════════════════════════════════════════════════════════
+
+        function showTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('tab-quick').style.display = tab === 'quick' ? 'block' : 'none';
+            document.getElementById('tab-advanced').style.display = tab === 'advanced' ? 'block' : 'none';
+        }
+
+        function showPanel(panel) {
+            document.querySelectorAll('.panel-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            document.querySelectorAll('.panel-content').forEach(p => p.classList.remove('active'));
+            document.getElementById(`panel-${panel}`).classList.add('active');
+        }
+
+        // ═══════════════════════════════════════════════════════════════════════════════
+        // PRESET LOADING
+        // ═══════════════════════════════════════════════════════════════════════════════
+
+        function loadPreset(key) {
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            if (key === 'random') key = randomFrom(Object.keys(PRESETS));
+            const preset = PRESETS[key];
+            if (!preset) return;
+            event?.target?.closest('.nav-item')?.classList.add('active');
+            document.getElementById('currentPreset').textContent = preset.name;
+
+            document.getElementById('location').value = randomFrom(preset.locations);
+            document.getElementById('outfit').value = randomFrom(preset.outfits);
+            document.getElementById('pose').value = randomFrom(preset.poses);
+            document.getElementById('background').value = randomFrom(preset.backgrounds);
+            document.getElementById('mood').value = randomFrom(preset.moods);
+
+            // Randomize dropdowns
+            ['expression', 'lighting', 'framing', 'hair'].forEach(id => {
+                const el = document.getElementById(id);
+                el.selectedIndex = Math.floor(Math.random() * el.options.length);
+            });
+
+            showToast(`${preset.name} — fresh options loaded`);
+        }
+
+        // ═══════════════════════════════════════════════════════════════════════════════
+        // NEGATIVE PROMPT BUILDER
+        // ═══════════════════════════════════════════════════════════════════════════════
+
+        function buildNegativePrompt() {
+            return `${NEGATIVE_PROMPTS.base}, ${NEGATIVE_PROMPTS.realism}, ${NEGATIVE_PROMPTS.photography}, ${NEGATIVE_PROMPTS.fashion}`;
+        }
+
+        // ═══════════════════════════════════════════════════════════════════════════════
+        // PROMPT GENERATION
+        // ═══════════════════════════════════════════════════════════════════════════════
+
+        function buildScenePrompt() {
+            const location = document.getElementById('location').value || 'a luxurious aspirational environment';
+            const outfit = document.getElementById('outfit').value || 'elegant designer ensemble';
+            const pose = document.getElementById('pose').value || 'natural confident positioning';
+            const expression = document.getElementById('expression').value;
+            const lighting = document.getElementById('lighting').value;
+            const framing = document.getElementById('framing').value;
+            const camera = document.getElementById('camera').value;
+            const hair = document.getElementById('hair').value;
+            const background = document.getElementById('background').value;
+            const mood = document.getElementById('mood').value || 'quiet luxury, effortless elegance';
+            const aspectRatio = document.getElementById('aspectRatio').value;
+            const platform = document.getElementById('platform').value;
+
+            // Advanced options
+            const colorPalette = getChipValue('colorPalette');
+            const timeOfDay = getChipValue('timeOfDay');
+            const atmosphere = getChipValue('atmosphere');
+            const makeupStyle = getChipValue('makeup');
+
+            const colorMod = COLOR_MODIFIERS[colorPalette] || '';
+            const timeMod = TIME_MODIFIERS[timeOfDay] || '';
+            const atmosMod = ATMOSPHERE_MODIFIERS[atmosphere] || '';
+            const makeupDesc = MAKEUP_STYLES[makeupStyle] || MAKEUP_STYLES.soft;
+
+            let scene = `A hyper-realistic influencer-style editorial portrait of the same woman in ${location}.
+
+She is wearing ${outfit}.
+
+${LOCKED_ACCESSORIES}
+
+Her hair is ${hair}. Make her lips ultra glossy.
+
+Her pose is ${pose}. Her facial expression is ${expression}.
+
+Makeup: ${makeupDesc}.
+
+The mood feels ${mood}. ${colorMod}. ${timeMod}. ${atmosMod}.
+
+Lighting is ${lighting}, creating flattering dimension across her face, soft shadow falloff, and bright natural catchlights in her eyes. Skin texture is fully preserved with visible pores, micro-details, and realistic highlights. No blur, no plastic skin, no over-retouching.
+
+Camera framing is ${framing}. ${background ? `Background includes ${background}.` : ''}
+
+The image feels like a high-end fashion or beauty campaign — polished, cinematic, and aspirational. Ultra-detailed realism, editorial color grading, professional photography aesthetic.
+
+— shot on ${camera}, ${aspectRatio} ratio.
+
+${SKIN_BLOCK}
+${HAIR_BLOCK}`;
+
+            // Apply platform formatting
+            scene = PLATFORM_FORMAT[platform](scene, aspectRatio);
+
+            return scene;
+        }
+
+        function generatePrompt() {
+            currentSceneOnly = buildScenePrompt();
+            currentPrompt = `${IDENTITY_LOCK}\n\n🎬 SCENE PROMPT\n\n${currentSceneOnly}`;
+            currentNegative = buildNegativePrompt();
+
+            // Display
+            document.getElementById('outputEmpty').style.display = 'none';
+            document.getElementById('outputContent').style.display = 'block';
+            document.getElementById('seriesOutput').style.display = 'none';
+            document.getElementById('outputBox').textContent = currentPrompt;
+            document.getElementById('negativeBox').textContent = currentNegative;
+
+            // Add to history
+            addToHistory(currentPrompt);
+
+            // Switch to output panel
+            showPanelDirect('output');
+        }
+
+        function showPanelDirect(panel) {
+            document.querySelectorAll('.panel-tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`.panel-tab[onclick="showPanel('${panel}')"]`).classList.add('active');
+            document.querySelectorAll('.panel-content').forEach(p => p.classList.remove('active'));
+            document.getElementById(`panel-${panel}`).classList.add('active');
+        }
+
+        // ═══════════════════════════════════════════════════════════════════════════════
+        // A/B VARIANTS
+        // ═══════════════════════════════════════════════════════════════════════════════
+
+        function generateAB() {
+            const promptA = buildScenePrompt();
+            // Slightly randomize for variant B
+            ['expression', 'lighting'].forEach(id => {
+                const el = document.getElementById(id);
+                el.selectedIndex = Math.floor(Math.random() * el.options.length);
+            });
+            const promptB = buildScenePrompt();
+
+            document.getElementById('outputEmpty').style.display = 'none';
+            document.getElementById('outputContent').style.display = 'none';
+            document.getElementById('seriesOutput').style.display = 'block';
+            document.getElementById('seriesOutput').innerHTML = `
+                <div class="series-item">
+                    <div class="series-item-header">
+                        <span class="series-item-num">VARIANT A</span>
+                        <button class="btn-small" onclick="copyText(\`${IDENTITY_LOCK}\n\n${promptA}\`)">Copy</button>
+                    </div>
+                    <div class="series-item-body">${promptA.substring(0, 600)}...</div>
+                </div>
+                <div class="series-item">
+                    <div class="series-item-header">
+                        <span class="series-item-num">VARIANT B</span>
+                        <button class="btn-small" onclick="copyText(\`${IDENTITY_LOCK}\n\n${promptB}\`)">Copy</button>
+                    </div>
+                    <div class="series-item-body">${promptB.substring(0, 600)}...</div>
+                </div>
+                <div class="negative-section" style="margin-top:16px;padding-top:16px">
+                    <div class="negative-label">Shared Negative Prompt</div>
+                    <div class="negative-box">${buildNegativePrompt()}</div>
+                </div>
+            `;
+            showPanelDirect('output');
+            showToast('A/B variants generated');
+        }
+
+        // ═══════════════════════════════════════════════════════════════════════════════
+        // SERIES MODE
+        // ═══════════════════════════════════════════════════════════════════════════════
+
+        function generateSeries() {
+            const currentPresetName = document.getElementById('currentPreset').textContent;
+            const presetKey = Object.keys(PRESETS).find(k => PRESETS[k].name === currentPresetName) || 'cafe';
+            const preset = PRESETS[presetKey];
+
+            let seriesHTML = '';
+            for (let i = 1; i <= 5; i++) {
+                // Randomize each prompt
+                document.getElementById('location').value = randomFrom(preset.locations);
+                document.getElementById('outfit').value = randomFrom(preset.outfits);
+                document.getElementById('pose').value = randomFrom(preset.poses);
+                document.getElementById('background').value = randomFrom(preset.backgrounds);
+                document.getElementById('mood').value = randomFrom(preset.moods);
+                ['expression', 'lighting', 'framing', 'hair'].forEach(id => {
+                    const el = document.getElementById(id);
+                    el.selectedIndex = Math.floor(Math.random() * el.options.length);
+                });
+
+                const prompt = buildScenePrompt();
+                const fullPrompt = `${IDENTITY_LOCK}\n\n${prompt}`;
+
+                seriesHTML += `
+                    <div class="series-item">
+                        <div class="series-item-header">
+                            <span class="series-item-num">PROMPT ${i} OF 5</span>
+                            <button class="btn-small" onclick="copyText(\`${fullPrompt.replace(/`/g, "'")}\`)">Copy</button>
+                        </div>
+                        <div class="series-item-body">${prompt.substring(0, 400)}...</div>
+                    </div>
+                `;
+            }
+
+            seriesHTML += `
+                <div class="negative-section" style="margin-top:16px;padding-top:16px">
+                    <div class="negative-label">Shared Negative Prompt</div>
+                    <div class="negative-box">${buildNegativePrompt()}</div>
+                    <button class="btn-action" style="margin-top:10px;width:100%" onclick="copyNegative()">Copy Negative</button>
+                </div>
+            `;
+
+            document.getElementById('outputEmpty').style.display = 'none';
+            document.getElementById('outputContent').style.display = 'none';
+            document.getElementById('seriesOutput').style.display = 'block';
+            document.getElementById('seriesOutput').innerHTML = seriesHTML;
+
+            showPanelDirect('output');
+            showToast(`${preset.name} series generated (5 prompts)`);
+        }
+
+        // ═══════════════════════════════════════════════════════════════════════════════
+        // COPY FUNCTIONS
+        // ═══════════════════════════════════════════════════════════════════════════════
+
+        function copyFull() { navigator.clipboard.writeText(currentPrompt).then(() => showToast('Full prompt copied')); }
+        function copyScene() { navigator.clipboard.writeText(currentSceneOnly).then(() => showToast('Scene prompt copied (no lock)')); }
+        function copyNegative() { navigator.clipboard.writeText(buildNegativePrompt()).then(() => showToast('Negative prompt copied')); }
+        function copyText(text) { navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard')); }
+
+        // ═══════════════════════════════════════════════════════════════════════════════
+        // HISTORY & FAVORITES
+        // ═══════════════════════════════════════════════════════════════════════════════
+
+        function addToHistory(prompt) {
+            const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const presetName = document.getElementById('currentPreset').textContent;
+            history.unshift({ prompt, timestamp, presetName });
+            if (history.length > 20) history.pop();
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('historyList');
+            if (history.length === 0) {
+                container.innerHTML = '<div class="list-empty">No history yet</div>';
+                return;
+            }
+            container.innerHTML = history.map((item, i) => `
+                <div class="list-item">
+                    <div class="list-item-header">
+                        <span class="list-item-title">${item.presetName}</span>
+                        <span class="list-item-time">${item.timestamp}</span>
+                    </div>
+                    <div class="list-item-preview">${item.prompt.substring(200, 350)}...</div>
+                    <div class="list-item-actions">
+                        <button class="btn-small" onclick="copyText(history[${i}].prompt)">Copy</button>
+                        <button class="btn-small" onclick="addFavoriteFromHistory(${i})">★ Save</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function saveFavorite() {
+            if (!currentPrompt) return;
+            const presetName = document.getElementById('currentPreset').textContent;
+            const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            favorites.unshift({ prompt: currentPrompt, presetName, timestamp });
+            renderFavorites();
+            showToast('Saved to favorites');
+        }
+
+        function addFavoriteFromHistory(index) {
+            favorites.unshift(history[index]);
+            renderFavorites();
+            showToast('Saved to favorites');
+        }
+
+        function renderFavorites() {
+            const container = document.getElementById('favoritesList');
+            if (favorites.length === 0) {
+                container.innerHTML = '<div class="list-empty">No saved prompts yet</div>';
+                return;
+            }
+            container.innerHTML = favorites.map((item, i) => `
+                <div class="list-item">
+                    <div class="list-item-header">
+                        <span class="list-item-title">${item.presetName}</span>
+                        <span class="list-item-time">${item.timestamp}</span>
+                    </div>
+                    <div class="list-item-preview">${item.prompt.substring(200, 350)}...</div>
+                    <div class="list-item-actions">
+                        <button class="btn-small" onclick="copyText(favorites[${i}].prompt)">Copy</button>
+                        <button class="btn-small danger" onclick="removeFavorite(${i})">Remove</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function removeFavorite(index) {
+            favorites.splice(index, 1);
+            renderFavorites();
+            showToast('Removed from favorites');
+        }
+    </script>
+</body>
+</html>

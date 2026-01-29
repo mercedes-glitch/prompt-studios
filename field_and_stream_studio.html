@@ -1,0 +1,2168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIELD & STREAM — Men's Outdoor Prompt Studio</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap');
+
+        :root {
+            --olive: #5C6B4A;
+            --olive-soft: rgba(92, 107, 74, 0.15);
+            --olive-glow: rgba(92, 107, 74, 0.08);
+            --rust: #A67C52;
+            --rust-soft: rgba(166, 124, 82, 0.15);
+            --cream: #F5F0E8;
+            --bg-dark: #0A0A09;
+            --bg-card: #0F0F0E;
+            --bg-elevated: #141413;
+            --border: rgba(255, 255, 255, 0.06);
+            --border-hover: rgba(255, 255, 255, 0.12);
+            --text-primary: #FFFFFF;
+            --text-secondary: rgba(255, 255, 255, 0.55);
+            --text-muted: rgba(255, 255, 255, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app {
+            display: grid;
+            grid-template-columns: 260px 1fr 280px;
+            height: 100vh;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           LEFT SIDEBAR
+        ═══════════════════════════════════════════════════════════════════ */
+        .sidebar {
+            background: linear-gradient(180deg, #0C0C0B 0%, #080807 100%);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .logo {
+            padding: 32px 24px 28px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            font-weight: 400;
+            letter-spacing: 0.15em;
+            color: var(--olive);
+        }
+
+        .logo p {
+            font-size: 9px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .nav {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 0;
+        }
+
+        .nav-group { margin-bottom: 24px; }
+
+        .nav-label {
+            font-size: 8px;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 0 24px 10px;
+        }
+
+        .nav-item {
+            padding: 9px 24px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 2px;
+            height: 0;
+            background: var(--olive);
+            transition: height 0.2s ease;
+        }
+
+        .nav-item:hover {
+            color: var(--text-primary);
+            background: var(--olive-glow);
+        }
+
+        .nav-item:hover::before { height: 20px; }
+
+        .nav-item.active {
+            color: var(--olive);
+            background: var(--olive-soft);
+        }
+
+        .nav-item.active::before { height: 20px; }
+
+        .nav-item .icon { font-size: 12px; opacity: 0.7; width: 18px; }
+
+        .sidebar-footer {
+            padding: 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .btn-sidebar {
+            width: 100%;
+            padding: 11px;
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-sidebar:hover {
+            border-color: var(--olive);
+            color: var(--olive);
+        }
+
+        .btn-sidebar.primary {
+            background: var(--olive);
+            border-color: var(--olive);
+            color: var(--cream);
+        }
+
+        .btn-sidebar.primary:hover { background: #6B7A57; }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           MAIN CONTENT
+        ═══════════════════════════════════════════════════════════════════ */
+        .main {
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-dark);
+            overflow: hidden;
+        }
+
+        .header {
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .breadcrumb {
+            font-size: 10px;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .breadcrumb span { color: var(--text-secondary); }
+
+        .header-tabs {
+            display: flex;
+            gap: 4px;
+        }
+
+        .tab-btn {
+            padding: 8px 16px;
+            font-size: 9px;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover { color: var(--text-secondary); }
+
+        .tab-btn.active {
+            color: var(--olive);
+            border-color: var(--border);
+            background: var(--olive-glow);
+        }
+
+        .workspace {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px;
+        }
+
+        .workspace-inner {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        /* Sections */
+        .section { margin-bottom: 36px; }
+
+        .section-header {
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 12px;
+            font-weight: 400;
+            font-style: italic;
+            color: var(--olive);
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        .section-line {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, var(--border) 0%, transparent 100%);
+        }
+
+        /* Field Grid */
+        .field-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .field-grid.three { grid-template-columns: repeat(3, 1fr); }
+        .field-grid.four { grid-template-columns: repeat(4, 1fr); }
+
+        .field.full { grid-column: 1 / -1; }
+
+        label {
+            display: block;
+            font-size: 8px;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 14px;
+            font-size: 12px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--olive);
+            background: var(--olive-glow);
+        }
+
+        input::placeholder, textarea::placeholder { color: var(--text-muted); }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+            line-height: 1.6;
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%235C6B4A' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 40px;
+        }
+
+        /* Chip Toggles */
+        .chip-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .chip {
+            padding: 8px 14px;
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .chip:hover {
+            border-color: var(--border-hover);
+            color: var(--text-primary);
+        }
+
+        .chip.active {
+            background: var(--olive-soft);
+            border-color: var(--olive);
+            color: var(--olive);
+        }
+
+        /* Generate Section */
+        .generate-section {
+            margin-top: 40px;
+            padding-top: 32px;
+            border-top: 1px solid var(--border);
+        }
+
+        .generate-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-generate {
+            flex: 1;
+            padding: 16px;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, var(--olive) 0%, #6B7A57 100%);
+            color: var(--cream);
+            border: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(92, 107, 74, 0.3);
+        }
+
+        .btn-secondary {
+            padding: 16px 24px;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--olive);
+            color: var(--olive);
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           RIGHT PANEL
+        ═══════════════════════════════════════════════════════════════════ */
+        .right-panel {
+            background: var(--bg-card);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .panel-tab {
+            flex: 1;
+            padding: 14px;
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            text-align: center;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-bottom: 2px solid transparent;
+        }
+
+        .panel-tab:hover { color: var(--text-secondary); }
+
+        .panel-tab.active {
+            color: var(--olive);
+            border-bottom-color: var(--olive);
+            background: var(--olive-glow);
+        }
+
+        .panel-content {
+            flex: 1;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .panel-content.active { display: block; }
+
+        /* Output Panel */
+        .output-container { padding: 20px; }
+
+        .output-empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+
+        .output-box {
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            padding: 20px;
+            font-size: 11px;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.7);
+            font-family: 'SF Mono', Monaco, monospace;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 16px;
+        }
+
+        .output-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            flex: 1;
+            min-width: 100px;
+            padding: 10px;
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-action:hover {
+            border-color: var(--olive);
+            color: var(--olive);
+        }
+
+        /* Negative Prompt */
+        .negative-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .negative-label {
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .negative-box {
+            background: rgba(255, 100, 100, 0.05);
+            border: 1px solid rgba(255, 100, 100, 0.15);
+            padding: 14px;
+            font-size: 10px;
+            line-height: 1.7;
+            color: rgba(255, 150, 150, 0.8);
+            font-family: 'SF Mono', Monaco, monospace;
+        }
+
+        /* History & Favorites */
+        .list-container { padding: 16px; }
+
+        .list-empty {
+            text-align: center;
+            padding: 40px 16px;
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+
+        .list-item {
+            padding: 14px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .list-item:hover { border-color: var(--border-hover); }
+
+        .list-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .list-item-title {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .list-item-time {
+            font-size: 9px;
+            color: var(--text-muted);
+        }
+
+        .list-item-preview {
+            font-size: 10px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .list-item-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 8px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-small:hover {
+            border-color: var(--olive);
+            color: var(--olive);
+        }
+
+        .btn-small.danger:hover {
+            border-color: #F87171;
+            color: #F87171;
+        }
+
+        /* Series Output */
+        .series-item {
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        .series-item-header {
+            padding: 12px 16px;
+            background: var(--olive-glow);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .series-item-num {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--olive);
+            letter-spacing: 0.1em;
+        }
+
+        .series-item-body {
+            padding: 14px 16px;
+            font-size: 10px;
+            line-height: 1.7;
+            color: rgba(255, 255, 255, 0.65);
+            font-family: 'SF Mono', Monaco, monospace;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(92, 107, 74, 0.3); border-radius: 2px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(92, 107, 74, 0.5); }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--bg-card);
+            border: 1px solid var(--olive);
+            padding: 14px 24px;
+            font-size: 11px;
+            color: var(--olive);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.visible {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .workspace-inner { animation: fadeIn 0.4s ease; }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- ═══════════════════════════════════════════════════════════════════
+             LEFT SIDEBAR
+        ═══════════════════════════════════════════════════════════════════ -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h1>FIELD & STREAM</h1>
+                <p>Men's Outdoor Prompt Studio</p>
+            </div>
+
+            <nav class="nav">
+                <!-- Upland Hunting -->
+                <div class="nav-group">
+                    <div class="nav-label">Upland Hunting</div>
+                    <div class="nav-item" onclick="loadPreset('quail')"><span class="icon">🐦</span>Quail Hunt</div>
+                    <div class="nav-item" onclick="loadPreset('pheasant')"><span class="icon">🦃</span>Pheasant Hunt</div>
+                    <div class="nav-item" onclick="loadPreset('dove')"><span class="icon">🕊</span>Dove Field</div>
+                    <div class="nav-item" onclick="loadPreset('grouse')"><span class="icon">🌲</span>Grouse Woods</div>
+                </div>
+
+                <!-- Waterfowl -->
+                <div class="nav-group">
+                    <div class="nav-label">Waterfowl</div>
+                    <div class="nav-item" onclick="loadPreset('duck')"><span class="icon">🦆</span>Duck Blind</div>
+                    <div class="nav-item" onclick="loadPreset('goose')"><span class="icon">🪿</span>Goose Field</div>
+                    <div class="nav-item" onclick="loadPreset('marsh')"><span class="icon">🌾</span>Marsh Hunt</div>
+                </div>
+
+                <!-- Big Game -->
+                <div class="nav-group">
+                    <div class="nav-label">Big Game</div>
+                    <div class="nav-item" onclick="loadPreset('deer')"><span class="icon">🦌</span>Deer Stand</div>
+                    <div class="nav-item" onclick="loadPreset('elk')"><span class="icon">🏔</span>Elk Country</div>
+                    <div class="nav-item" onclick="loadPreset('turkey')"><span class="icon">🦃</span>Turkey Woods</div>
+                </div>
+
+                <!-- Fishing -->
+                <div class="nav-group">
+                    <div class="nav-label">Fishing</div>
+                    <div class="nav-item" onclick="loadPreset('flyfish')"><span class="icon">🎣</span>Fly Fishing</div>
+                    <div class="nav-item" onclick="loadPreset('bass')"><span class="icon">🐟</span>Bass Fishing</div>
+                    <div class="nav-item" onclick="loadPreset('offshore')"><span class="icon">🚤</span>Offshore</div>
+                    <div class="nav-item" onclick="loadPreset('trout')"><span class="icon">🏞</span>Trout Stream</div>
+                </div>
+
+                <!-- Shooting Sports -->
+                <div class="nav-group">
+                    <div class="nav-label">Shooting Sports</div>
+                    <div class="nav-item" onclick="loadPreset('sporting')"><span class="icon">🎯</span>Sporting Clays</div>
+                    <div class="nav-item" onclick="loadPreset('skeet')"><span class="icon">💨</span>Skeet & Trap</div>
+                    <div class="nav-item" onclick="loadPreset('range')"><span class="icon">🔫</span>Range Day</div>
+                </div>
+
+                <!-- Outdoor Lifestyle -->
+                <div class="nav-group">
+                    <div class="nav-label">Lifestyle</div>
+                    <div class="nav-item" onclick="loadPreset('lodge')"><span class="icon">🏠</span>Hunting Lodge</div>
+                    <div class="nav-item" onclick="loadPreset('cabin')"><span class="icon">🪵</span>Cabin Life</div>
+                    <div class="nav-item" onclick="loadPreset('truck')"><span class="icon">🛻</span>Truck & Field</div>
+                    <div class="nav-item" onclick="loadPreset('camp')"><span class="icon">🏕</span>Hunting Camp</div>
+                    <div class="nav-item" onclick="loadPreset('dog')"><span class="icon">🐕</span>Dog Training</div>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="btn-sidebar" onclick="loadPreset('random')">✦ Surprise Me</button>
+                <button class="btn-sidebar primary" onclick="generateSeries()">Series Mode (5)</button>
+            </div>
+        </aside>
+
+        <!-- ═══════════════════════════════════════════════════════════════════
+             MAIN WORKSPACE
+        ═══════════════════════════════════════════════════════════════════ -->
+        <main class="main">
+            <div class="header">
+                <div class="breadcrumb"><span id="currentPreset">Select a scene</span> / Configure</div>
+                <div class="header-tabs">
+                    <button class="tab-btn active" onclick="showTab('quick')">Quick</button>
+                    <button class="tab-btn" onclick="showTab('character')">Character</button>
+                    <button class="tab-btn" onclick="showTab('advanced')">Advanced</button>
+                </div>
+            </div>
+
+            <div class="workspace">
+                <div class="workspace-inner">
+                    <!-- QUICK TAB -->
+                    <div id="tab-quick">
+                        <!-- Platform & Aspect -->
+                        <div class="section">
+                            <div class="section-header">
+                                <div class="section-title">Platform & Output</div>
+                                <div class="section-line"></div>
+                            </div>
+                            <div class="field-grid three">
+                                <div class="field">
+                                    <label>Platform</label>
+                                    <select id="platform">
+                                        <option value="universal">Universal</option>
+                                        <option value="midjourney">Midjourney</option>
+                                        <option value="dalle">DALL-E</option>
+                                        <option value="stable">Stable Diffusion</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label>Aspect Ratio</label>
+                                    <select id="aspectRatio">
+                                        <option value="4:5">4:5 Instagram</option>
+                                        <option value="9:16">9:16 Stories</option>
+                                        <option value="1:1">1:1 Square</option>
+                                        <option value="16:9">16:9 Wide</option>
+                                        <option value="3:2">3:2 Classic</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label>Camera</label>
+                                    <select id="camera">
+                                        <option value="Canon EOS R5, 70-200mm f/2.8">Canon Wildlife</option>
+                                        <option value="Nikon Z9, 85mm f/1.4">Nikon Portrait</option>
+                                        <option value="Sony A1, 24-70mm f/2.8">Sony Editorial</option>
+                                        <option value="Hasselblad X2D, 90mm">Hasselblad Medium</option>
+                                        <option value="iPhone 15 Pro, natural">iPhone Natural</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Expression & Lighting -->
+                        <div class="section">
+                            <div class="section-header">
+                                <div class="section-title">Expression & Lighting</div>
+                                <div class="section-line"></div>
+                            </div>
+                            <div class="field-grid">
+                                <div class="field">
+                                    <label>Expression</label>
+                                    <select id="expression">
+                                        <option value="focused concentration, scanning the field ahead">Focused & Alert</option>
+                                        <option value="quiet confidence, weathered wisdom in his eyes">Quiet Confidence</option>
+                                        <option value="genuine smile, enjoying the moment outdoors">Natural Joy</option>
+                                        <option value="intense determination, hunter's gaze">Hunter's Intensity</option>
+                                        <option value="relaxed contentment, at peace in nature">Peaceful Calm</option>
+                                        <option value="proud satisfaction, successful day">Proud Satisfaction</option>
+                                        <option value="laughing with companions, camaraderie">Candid Laughter</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label>Lighting</label>
+                                    <select id="lighting">
+                                        <option value="early dawn light, soft pink and gold hues, mist rising">Dawn Mist</option>
+                                        <option value="golden hour warmth, long shadows, rich warm tones">Golden Hour</option>
+                                        <option value="overcast soft light, even illumination, moody atmosphere">Overcast Mood</option>
+                                        <option value="bright midday sun, harsh contrast, vivid colors">Midday Bright</option>
+                                        <option value="dappled forest light, sun through trees, natural shadows">Forest Dappled</option>
+                                        <option value="blue hour twilight, fading light, atmospheric">Blue Hour</option>
+                                        <option value="dramatic storm light, dark clouds, ray of sun breaking through">Storm Drama</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label>Framing</label>
+                                    <select id="framing">
+                                        <option value="environmental portrait, full context visible">Environmental</option>
+                                        <option value="mid-shot, waist up, gear visible">Mid-shot</option>
+                                        <option value="close-up portrait, face and shoulders">Close-up</option>
+                                        <option value="full body in landscape, scale emphasized">Full Body Wide</option>
+                                        <option value="action shot, movement captured">Action Shot</option>
+                                        <option value="over-the-shoulder, following his gaze">Over-shoulder POV</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label>Dog Breed (if included)</label>
+                                    <select id="dogBreed">
+                                        <option value="">No Dog</option>
+                                        <option value="English Pointer, athletic and alert, classic pointing stance">English Pointer</option>
+                                        <option value="Labrador Retriever, eager and loyal, muscular build">Labrador Retriever</option>
+                                        <option value="German Shorthaired Pointer, lean and focused">German Shorthaired Pointer</option>
+                                        <option value="English Setter, elegant feathered coat, noble bearing">English Setter</option>
+                                        <option value="Brittany Spaniel, compact and energetic">Brittany Spaniel</option>
+                                        <option value="Boykin Spaniel, rich brown coat, enthusiastic">Boykin Spaniel</option>
+                                        <option value="Chesapeake Bay Retriever, powerful and weather-resistant">Chesapeake Bay</option>
+                                        <option value="Vizsla, sleek rust-colored coat, athletic grace">Vizsla</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Scene Details -->
+                        <div class="section">
+                            <div class="section-header">
+                                <div class="section-title">Scene Details</div>
+                                <div class="section-line"></div>
+                            </div>
+                            <div class="field full">
+                                <label>Location</label>
+                                <input type="text" id="location" placeholder="rolling quail country at dawn, native grasses, scattered mesquite...">
+                            </div>
+                            <div class="field full" style="margin-top:16px">
+                                <label>Outfit & Gear</label>
+                                <textarea id="outfit" placeholder="worn waxed cotton jacket, well-used leather boots, classic over-under shotgun..."></textarea>
+                            </div>
+                            <div class="field full" style="margin-top:16px">
+                                <label>Pose / Action</label>
+                                <input type="text" id="pose" placeholder="walking through tall grass, shotgun broken over arm, scanning the field...">
+                            </div>
+                            <div class="field full" style="margin-top:16px">
+                                <label>Props & Background</label>
+                                <input type="text" id="background" placeholder="vintage Land Rover in background, leather game bag, brass shells...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CHARACTER TAB -->
+                    <div id="tab-character" style="display:none">
+                        <!-- Age Range -->
+                        <div class="section">
+                            <div class="section-header">
+                                <div class="section-title">Age Range</div>
+                                <div class="section-line"></div>
+                            </div>
+                            <div class="chip-group" id="ageRange">
+                                <button class="chip" data-value="young">Young (25-35)</button>
+                                <button class="chip active" data-value="middle">Middle (40-55)</button>
+                                <button class="chip" data-value="distinguished">Distinguished (55-70)</button>
+                                <button class="chip" data-value="varied">Varied/Any</button>
+                            </div>
+                        </div>
+
+                        <!-- Build -->
+                        <div class="section">
+                            <div class="section-header">
+                                <div class="section-title">Build & Physique</div>
+                                <div class="section-line"></div>
+                            </div>
+                            <div class="chip-group" id="build">
+                                <button class="chip active" data-value="athletic">Athletic</button>
+                                <button class="chip" data-value="rugged">Rugged & Broad</button>
+                                <button class="chip" data-value="lean">Lean & Wiry</button>
+                                <button class="chip" data-value="stocky">Stocky & Strong</button>
+                                <button class="chip" data-value="average">Average</button>
+                            </div>
+                        </div>
+
+                        <!-- Style Aesthetic -->
+                        <div class="section">
+                            <div class="section-header">
+                                <div class="section-title">Style Aesthetic</div>
+                                <div class="section-line"></div>
+                            </div>
+                            <div class="chip-group" id="aesthetic">
+                                <button class="chip active" data-value="heritage">Heritage Classic</button>
+                                <button class="chip" data-value="modern">Modern Technical</button>
+                                <button class="chip" data-value="rustic">Rustic Working</button>
+                                <button class="chip" data-value="premium">Premium Luxury</button>
+                                <button class="chip" data-value="southern">Southern Gentleman</button>
+                            </div>
+                        </div>
+
+                        <!-- Ethnicity (for variety) -->
+                        <div class="section">
+                            <div class="section-header">
+                                <div class="section-title">Appearance</div>
+                                <div class="section-line"></div>
+                            </div>
+                            <div class="chip-group" id="appearance">
+                                <button class="chip active" data-value="varied">Varied</button>
+                                <button class="chip" data-value="caucasian">Caucasian</button>
+                                <button class="chip" data-value="hispanic">Hispanic</button>
+                                <button class="chip" data-value="black">Black</button>
+                                <button class="chip" data-value="asian">Asian</button>
+                            </div>
+                        </div>
+
+                        <!-- Facial Hair -->
+                        <div class="section">
+                            <div class="section-header">
+                                <div class="section-title">Facial Hair</div>
+                                <div class="section-line"></div>
+                            </div>
+                            <div class="chip-group" id="facialHair">
+                                <button class="chip" data-value="clean">Clean Shaven</button>
+                                <button class="chip active" data-value="stubble">Stubble</button>
+                                <button class="chip" data-value="beard">Full Beard</button>
+                                <button class="chip" data-value="mustache">Mustache</button>
+                                <button class="chip" data-value="gray">Gray/Salt & Pepper</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ADVANCED TAB -->
+                    <div id="tab-advanced" style="display:none">
+                        <!-- Time of Day -->
+                        <div class="section">
+                            <div class="section-header">
+                                <div class="section-title">Time of Day</div>
+                                <div class="section-line"></div>
+                            </div>
+                            <div class="chip-group" id="timeOfDay">
+                                <button class="chip active" data-value="dawn">Dawn</button>
+                                <button class="chip" data-value="morning">Morning</button>
+                                <button class="chip" data-value="midday">Midday</button>
+                                <button class="chip" data-value="golden">Golden Hour</button>
+                                <button class="chip" data-value="dusk">Dusk</button>
+                            </div>
+                        </div>
+
+                        <!-- Weather -->
+                        <div class="section">
+                            <div class="section-header">
+                                <div class="section-title">Weather & Atmosphere</div>
+                                <div class="section-line"></div>
+                            </div>
+                            <div class="chip-group" id="weather">
+                                <button class="chip active" data-value="clear">Clear & Crisp</button>
+                                <button class="chip" data-value="foggy">Foggy/Misty</button>
+                                <button class="chip" data-value="overcast">Overcast</button>
+                                <button class="chip" data-value="drizzle">Light Drizzle</button>
+                                <button class="chip" data-value="frost">Frost/Cold</button>
+                                <button class="chip" data-value="snow">Light Snow</button>
+                            </div>
+                        </div>
+
+                        <!-- Season -->
+                        <div class="section">
+                            <div class="section-header">
+                                <div class="section-title">Season</div>
+                                <div class="section-line"></div>
+                            </div>
+                            <div class="chip-group" id="season">
+                                <button class="chip" data-value="spring">Spring</button>
+                                <button class="chip" data-value="summer">Summer</button>
+                                <button class="chip active" data-value="fall">Fall</button>
+                                <button class="chip" data-value="winter">Winter</button>
+                            </div>
+                        </div>
+
+                        <!-- Color Grading -->
+                        <div class="section">
+                            <div class="section-header">
+                                <div class="section-title">Color Grading</div>
+                                <div class="section-line"></div>
+                            </div>
+                            <div class="chip-group" id="colorGrade">
+                                <button class="chip active" data-value="natural">Natural</button>
+                                <button class="chip" data-value="warm">Warm & Rich</button>
+                                <button class="chip" data-value="muted">Muted Earth</button>
+                                <button class="chip" data-value="cinematic">Cinematic</button>
+                                <button class="chip" data-value="vintage">Vintage Film</button>
+                            </div>
+                        </div>
+
+                        <!-- Mood Override -->
+                        <div class="section">
+                            <div class="section-header">
+                                <div class="section-title">Mood Override</div>
+                                <div class="section-line"></div>
+                            </div>
+                            <div class="field full">
+                                <input type="text" id="mood" placeholder="rugged authenticity, timeless outdoor tradition...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Generate -->
+                    <div class="generate-section">
+                        <div class="generate-row">
+                            <button class="btn-generate" onclick="generatePrompt()">Generate Prompt</button>
+                            <button class="btn-secondary" onclick="generateAB()">A/B Variants</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ═══════════════════════════════════════════════════════════════════
+             RIGHT PANEL
+        ═══════════════════════════════════════════════════════════════════ -->
+        <aside class="right-panel">
+            <div class="panel-tabs">
+                <button class="panel-tab active" onclick="showPanel('output')">Output</button>
+                <button class="panel-tab" onclick="showPanel('history')">History</button>
+                <button class="panel-tab" onclick="showPanel('favorites')">Saved</button>
+            </div>
+
+            <div class="panel-content active" id="panel-output">
+                <div class="output-container">
+                    <div class="output-empty" id="outputEmpty">
+                        Generate a prompt to see it here
+                    </div>
+                    <div id="outputContent" style="display:none">
+                        <div class="output-box" id="outputBox"></div>
+                        <div class="output-actions">
+                            <button class="btn-action" onclick="copyFull()">Copy Full</button>
+                            <button class="btn-action" onclick="saveFavorite()">★ Save</button>
+                        </div>
+                        <div class="negative-section">
+                            <div class="negative-label">Negative Prompt</div>
+                            <div class="negative-box" id="negativeBox"></div>
+                            <button class="btn-action" style="margin-top:10px;width:100%" onclick="copyNegative()">Copy Negative</button>
+                        </div>
+                    </div>
+                    <div id="seriesOutput" style="display:none"></div>
+                </div>
+            </div>
+
+            <div class="panel-content" id="panel-history">
+                <div class="list-container" id="historyList">
+                    <div class="list-empty">No history yet</div>
+                </div>
+            </div>
+
+            <div class="panel-content" id="panel-favorites">
+                <div class="list-container" id="favoritesList">
+                    <div class="list-empty">No saved prompts yet</div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="toast" id="toast">Copied to clipboard</div>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════════════════════════
+        // IDENTITY LOCK
+        // ═══════════════════════════════════════════════════════════════════════════════
+
+        const IDENTITY_LOCK = `🔒 IDENTITY LOCK (always keep this at the top)
+
+Use the exact same man from my established reference images. Do not change his identity. His facial structure, bone structure, eye shape, nose, lips, jawline, and proportions must remain identical. Preserve his unique facial features and realism. No face drift, no new person, no beauty standard replacement. Maintain consistency across all future generations.`;
+
+        // ═══════════════════════════════════════════════════════════════════════════════
+        // CHARACTER DESCRIPTORS
+        // ═══════════════════════════════════════════════════════════════════════════════
+
+        const AGE_DESCRIPTORS = {
+            young: "a man in his late twenties to mid-thirties, youthful energy, strong jawline",
+            middle: "a man in his forties to early fifties, seasoned experience in his features, distinguished",
+            distinguished: "a distinguished man in his late fifties to sixties, silver-touched hair, weathered wisdom",
+            varied: "a man"
+        };
+
+        const BUILD_DESCRIPTORS = {
+            athletic: "athletic build, broad shoulders, fit physique",
+            rugged: "rugged and broad-shouldered, powerful build, strong frame",
+            lean: "lean and wiry build, sinewy strength, efficient movement",
+            stocky: "stocky and strong, solid build, working man's physique",
+            average: "average build, relatable everyman physique"
+        };
+
+        const AESTHETIC_MODIFIERS = {
+            heritage: "classic heritage style, well-worn quality pieces, timeless outdoor tradition",
+            modern: "modern technical gear, performance fabrics, contemporary outdoor style",
+            rustic: "working rustic aesthetic, practical and worn-in, authentic field wear",
+            premium: "premium luxury outdoor brands, refined sporting elegance, understated quality",
+            southern: "southern gentleman style, plantation sporting tradition, refined country elegance"
+        };
+
+        const FACIAL_HAIR_DESC = {
+            clean: "clean-shaven, strong jawline visible",
+            stubble: "rugged stubble, few days' growth",
+            beard: "well-groomed full beard, masculine",
+            mustache: "classic mustache, distinguished",
+            gray: "salt-and-pepper stubble, distinguished gray touches"
+        };
+
+        // ═══════════════════════════════════════════════════════════════════════════════
+        // MODIFIERS
+        // ═══════════════════════════════════════════════════════════════════════════════
+
+        const TIME_MODIFIERS = {
+            dawn: "early dawn, first light breaking over the horizon, soft pink and gold hues, mist rising",
+            morning: "crisp morning light, dew on grass, fresh and clear",
+            midday: "bright midday sun, vivid colors, strong shadows",
+            golden: "golden hour, warm rich light, long dramatic shadows",
+            dusk: "fading dusk light, purple and orange sky, end of day atmosphere"
+        };
+
+        const WEATHER_MODIFIERS = {
+            clear: "clear crisp air, perfect visibility, ideal conditions",
+            foggy: "light fog rolling through, atmospheric mist, mysterious depth",
+            overcast: "soft overcast sky, diffused even lighting, moody atmosphere",
+            drizzle: "light drizzle, wet surfaces, rain-slicked gear",
+            frost: "frost on the ground, breath visible in cold air, crisp winter morning",
+            snow: "light snow falling, winter landscape, peaceful white covering"
+        };
+
+        const SEASON_MODIFIERS = {
+            spring: "spring landscape, fresh green growth, wildflowers beginning",
+            summer: "lush summer vegetation, full green canopy, warm atmosphere",
+            fall: "autumn colors, golden and rust foliage, harvest season atmosphere",
+            winter: "winter landscape, bare trees, brown and gray tones, quiet stillness"
+        };
+
+        const COLOR_MODIFIERS = {
+            natural: "natural color grading, true-to-life outdoor tones",
+            warm: "warm rich color grading, enhanced golden and earth tones",
+            muted: "muted earth tone palette, subtle desaturated aesthetic",
+            cinematic: "cinematic color grading, dramatic tonal contrast",
+            vintage: "vintage film aesthetic, slight grain, nostalgic warmth"
+        };
+
+        // ═══════════════════════════════════════════════════════════════════════════════
+        // NEGATIVE PROMPTS
+        // ═══════════════════════════════════════════════════════════════════════════════
+
+        const NEGATIVE_PROMPTS = {
+            base: "bad anatomy, bad hands, missing fingers, extra fingers, fused fingers, mutated hands, poorly drawn hands, poorly drawn face, deformed, blurry, bad proportions, extra limbs, cloned face, disfigured, malformed limbs, long neck, watermark, signature, text, logo",
+            realism: "plastic skin, over-smoothed, airbrushed, fake looking, uncanny valley, mannequin, 3d render, cgi, cartoon, anime, illustration",
+            outdoor: "wrong gun handling, unsafe firearm practice, finger on trigger when not shooting, muzzle pointed unsafely, unrealistic gear, costume-like clothing, brand new pristine gear that looks unused"
+        };
+
+        // ═══════════════════════════════════════════════════════════════════════════════
+        // PRESETS
+        // ═══════════════════════════════════════════════════════════════════════════════
+
+        const PRESETS = {
+            // UPLAND HUNTING
+            quail: {
+                name: "Quail Hunt",
+                locations: [
+                    "rolling South Texas quail country at dawn, native grasses, scattered mesquite and prickly pear",
+                    "Georgia pine plantation, open understory, classic quail habitat",
+                    "Kansas prairie at golden hour, CRP fields, wide open landscape",
+                    "Oklahoma red dirt country, mixed grass prairie, windmill in distance"
+                ],
+                outfits: [
+                    "worn waxed cotton field jacket in olive, canvas brush pants with leather facing, well-used leather boots, classic side-by-side shotgun",
+                    "broken-in Barbour jacket, briar-proof chaps over khakis, worn Red Wing boots, vintage Parker shotgun",
+                    "canvas upland vest with shell loops, chamois shirt, sturdy field boots, Beretta over-under",
+                    "heritage hunting coat in brown, tin cloth pants, leather ammunition belt, classic American double gun"
+                ],
+                poses: [
+                    "walking through tall grass, shotgun broken over arm, scanning the field ahead",
+                    "kneeling beside pointing dog, hand on dog's shoulder, anticipating the flush",
+                    "mid-stride following dogs on point, gun at ready position, focused intensity",
+                    "standing at dawn surveying the field, shotgun cradled, breath visible in cool air"
+                ],
+                backgrounds: [
+                    "English Pointer locked on point in golden grass, covey about to flush",
+                    "vintage hunting truck parked at field edge, leather dog boxes, morning mist",
+                    "two setters working the field, native brush, endless prairie sky",
+                    "game bag visible with morning's harvest, brass shells, leather accessories"
+                ],
+                moods: ["timeless sporting tradition, quiet anticipation, authentic field sport", "early morning magic, hunter and dog partnership", "classic American upland hunting heritage"]
+            },
+
+            pheasant: {
+                name: "Pheasant Hunt",
+                locations: [
+                    "South Dakota pheasant country, golden cornfield edges, cattail sloughs",
+                    "Iowa farmland in late fall, harvested corn stubble, shelter belts",
+                    "Nebraska Sandhills, mixed grass and cropland, rolling terrain",
+                    "Kansas wheat stubble fields, windbreaks, classic pheasant habitat"
+                ],
+                outfits: [
+                    "blaze orange vest over wool shirt, waxed cotton pants, insulated boots, Browning Citori",
+                    "classic hunting jacket in tan with orange overlay, brush pants, Filson accessories",
+                    "layered wool and canvas, traditional upland vest, quality leather belt and boots",
+                    "technical hunting jacket, blaze orange accents, modern waterproof boots, Benelli semi-auto"
+                ],
+                poses: [
+                    "walking corn rows with flushing dog, gun at port arms, alert and ready",
+                    "watching rooster flush against blue sky, gun mounting, action moment",
+                    "working through cattails, pushing thick cover, determination visible",
+                    "end of row, pausing with dog, planning next push through cover"
+                ],
+                backgrounds: [
+                    "Labrador Retriever busting through corn stubble, pheasant flushing",
+                    "hunting party spread across field, dogs working, farmhouse distant",
+                    "colorful rooster in flight against autumn sky, corn stubble foreground",
+                    "vintage truck at field edge, dogs in kennels, gear organized"
+                ],
+                moods: ["heartland hunting tradition, crisp autumn energy", "working the fields, honest outdoor pursuit", "American bird hunting at its finest"]
+            },
+
+            dove: {
+                name: "Dove Field",
+                locations: [
+                    "cut sunflower field in September, Texas dove opener, afternoon heat",
+                    "harvested grain field with water tank, classic dove setup",
+                    "Argentina dove field, agricultural land, high-volume shooting",
+                    "Southern dove shoot, cut milo field, pine tree backdrop"
+                ],
+                outfits: [
+                    "lightweight shooting shirt in khaki, breathable pants, comfortable field boots, Beretta semi-auto",
+                    "cotton hunting shirt, shooting vest with shell pockets, broken-in boots",
+                    "moisture-wicking technical gear, shooting gloves, quality ear protection visible",
+                    "classic safari-style shirt, light canvas pants, traditional dove hunting attire"
+                ],
+                poses: [
+                    "seated on dove stool, scanning sky, gun across lap, relaxed but ready",
+                    "standing mount on incoming dove, classic wing shooting form",
+                    "loading shells, eyes to sky, anticipating next flight",
+                    "walking to bucket with birds, dog retrieving, successful afternoon"
+                ],
+                backgrounds: [
+                    "decoys spinning on poles, sunflower stalks, blue September sky",
+                    "shell hulls scattered around stool, cooler nearby, casual setup",
+                    "other shooters spread across field, birds in air, active hunt",
+                    "gun rack and gear organized, afternoon light, social hunting atmosphere"
+                ],
+                moods: ["opening day excitement, social hunting tradition", "September ritual, friends and fields", "classic American wingshooting"]
+            },
+
+            grouse: {
+                name: "Grouse Woods",
+                locations: [
+                    "northern Michigan grouse woods, aspen and birch, golden autumn leaves",
+                    "Maine grouse cover, dense alders, classic New England terrain",
+                    "Minnesota logging roads, popple stands, October color",
+                    "Wisconsin grouse habitat, mixed hardwoods, abandoned apple orchards"
+                ],
+                outfits: [
+                    "brush-proof jacket in brown, briar chaps, light quick-handling 20-gauge",
+                    "waxed canvas coat, wool underlayers, quick-pointing shotgun",
+                    "traditional bird hunting attire, brush pants, orange cap, over-under",
+                    "layered wool and canvas for cold mornings, sturdy boots for rough terrain"
+                ],
+                poses: [
+                    "picking through dense cover, gun ready, following setter's lead",
+                    "paused at edge of aspen stand, reading the cover, planning approach",
+                    "dog on point in birch grove, hunter approaching carefully",
+                    "emerging from thick brush, satisfied expression, bird in hand"
+                ],
+                backgrounds: [
+                    "English Setter on point, golden aspen leaves falling, dappled sunlight",
+                    "old logging road through autumn woods, colored leaves carpeting ground",
+                    "abandoned orchard, apple-fattened grouse habitat, nostalgic setting",
+                    "birch trees glowing white and gold, classic grouse cover"
+                ],
+                moods: ["north woods solitude, challenging pursuit", "autumn glory, intimate cover hunting", "traditional grouse hunting mystique"]
+            },
+
+            // WATERFOWL
+            duck: {
+                name: "Duck Blind",
+                locations: [
+                    "flooded timber in Arkansas, cypress trees, pre-dawn darkness giving way to light",
+                    "prairie pothole in North Dakota, cattail blind, decoy spread on still water",
+                    "coastal marsh in Louisiana, roseau cane blind, Gulf flyway action",
+                    "river bottom blind, Missouri River, ice and current, hardy conditions"
+                ],
+                outfits: [
+                    "full camo waders, waterproof parka, face mask pushed up, Benelli SBE",
+                    "marsh pattern camo, insulated wading gear, call lanyard around neck",
+                    "layout blind attire, white snow cover over camo, extreme cold gear",
+                    "classic waterfowling jacket, waders, traditional wood duck call"
+                ],
+                poses: [
+                    "calling to working flock, lanyard calls visible, intense focus on sky",
+                    "crouched in blind, peering over edge, ducks cupping into decoys",
+                    "standing after successful volley, retriever sent for fetch, satisfaction",
+                    "adjusting decoy spread, wading in pre-dawn, setting up"
+                ],
+                backgrounds: [
+                    "Labrador Retriever swimming back with mallard, ripples in flooded timber",
+                    "decoy spread in morning mist, birds working overhead",
+                    "blind interior detail, shells, calls, thermos, hunting companions",
+                    "sunrise over marsh, silhouetted birds, golden sky reflection on water"
+                ],
+                moods: ["pre-dawn anticipation, waterfowl hunter dedication", "marsh and timber magic, calling birds to the spread", "authentic waterfowling tradition"]
+            },
+
+            goose: {
+                name: "Goose Field",
+                locations: [
+                    "snow goose spread in Missouri, thousands of decoys, massive flock overhead",
+                    "Canada goose field in Saskatchewan, stubble field, classic migration hunt",
+                    "Eastern Shore of Maryland, layout blinds, Atlantic flyway traditions",
+                    "Colorado wheat field, January hunt, snow on ground, hardy conditions"
+                ],
+                outfits: [
+                    "white snow camo over heavy layers, face covering, specialized goose gun",
+                    "stubble field camo, layout blind matching, long-range shotgun setup",
+                    "traditional goose hunting attire, heavy layers, premium calls on lanyard",
+                    "technical cold-weather gear, extreme insulation, serious equipment"
+                ],
+                poses: [
+                    "flagging incoming flock, aggressive calling, locked in on approaching birds",
+                    "lying flat in layout blind, peering at sky through mesh, anticipation",
+                    "sitting up post-shot, geese down, successful decoying",
+                    "setting massive decoy spread at dawn, dedicated preparation"
+                ],
+                backgrounds: [
+                    "hundreds of full-body decoys in stubble, flock responding",
+                    "dark sky filled with snow geese, overwhelming numbers",
+                    "layout blinds barely visible among decoys, concealment perfected",
+                    "retriever holding goose, field spread behind, epic scene"
+                ],
+                moods: ["serious waterfowler commitment, large scale operation", "migration magic, birds by the thousands", "dedicated pursuit of challenging quarry"]
+            },
+
+            marsh: {
+                name: "Marsh Hunt",
+                locations: [
+                    "coastal South Carolina marsh at dawn, spartina grass, tidal creeks",
+                    "Chesapeake Bay marsh, historical waterfowling grounds, classic setting",
+                    "Texas coastal marsh, redhead and pintail country, Gulf breezes",
+                    "California rice fields flooded for hunting, Pacific flyway"
+                ],
+                outfits: [
+                    "marsh camo waders, lightweight breathable jacket, over-under shotgun",
+                    "traditional rubber boots and canvas jacket, old-school marsh gear",
+                    "technical marsh hunting system, matching camo, quality binoculars",
+                    "saltwater-resistant gear, coastal hunting specific equipment"
+                ],
+                poses: [
+                    "poling boat through marsh grass, standing in stern, navigating channels",
+                    "setting out decoys from kayak, marsh all around, intimate setting",
+                    "hidden in grass blind, dog beside, watching tidal movement",
+                    "walking marsh edge, jumping ducks, spontaneous hunt"
+                ],
+                backgrounds: [
+                    "marsh dog retrieving through grass, water splashing",
+                    "decoys riding tide, natural marsh movement, authenticity",
+                    "sunrise over coastal marsh, silhouetted grass, ethereal beauty",
+                    "punt gun or traditional marsh boat, historical connection"
+                ],
+                moods: ["tidal rhythm, coastal waterfowling heritage", "intimate marsh hunting, self-guided adventure", "salt air and wing beats"]
+            },
+
+            // BIG GAME
+            deer: {
+                name: "Deer Stand",
+                locations: [
+                    "hardwood ridge in Midwest, oak flat overlooking draw, rut cruising terrain",
+                    "Texas sendero at dawn, brush country, ladder stand over trail",
+                    "Appalachian mountain laurel, ground blind on food plot edge",
+                    "Northern woods pine stand, snow dusting ground, cold late season"
+                ],
+                outfits: [
+                    "insulated hunting jacket in woodland camo, binoculars on harness, rifle with quality scope",
+                    "layered merino wool system, subtle earth-tone camo, precision rifle setup",
+                    "traditional wool plaid jacket, blaze orange vest, lever-action rifle",
+                    "technical scent-controlled clothing, modern hunting system, compound bow"
+                ],
+                poses: [
+                    "glassing distant ridge from elevated stand, patient observation",
+                    "walking to stand in pre-dawn darkness, headlamp glow, anticipation",
+                    "rattling antlers together, calling during rut, aggressive technique",
+                    "kneeling beside harvested buck, respectful moment, hand on antler"
+                ],
+                backgrounds: [
+                    "mature whitetail buck in background, rut behavior, dramatic moment",
+                    "tree stand silhouette against dawn sky, hunter climbing",
+                    "shooting house overlooking food plot, managed property",
+                    "drag sled and buck through snow, end of successful hunt"
+                ],
+                moods: ["patient pursuit, whitetail strategy", "rut excitement, peak season intensity", "deer camp tradition, generations of hunting"]
+            },
+
+            elk: {
+                name: "Elk Country",
+                locations: [
+                    "Colorado high country above timberline, alpine meadows, snow-capped peaks",
+                    "Montana river bottom, cottonwoods and willows, elk moving to feed",
+                    "New Mexico wilderness, rugged terrain, backcountry adventure",
+                    "Wyoming sagebrush and aspen, classic elk habitat, bugling season"
+                ],
+                outfits: [
+                    "technical backcountry hunting system, pack with meat hauling capability, precision rifle",
+                    "layered mountain hunting gear, gaiters for terrain, quality optics on chest",
+                    "traditional canvas and wool, backcountry horseman style, lever action or bolt rifle",
+                    "ultralight backpack hunting setup, minimalist efficient approach, modern materials"
+                ],
+                poses: [
+                    "glassing from ridge at dawn, pack beside him, searching for elk",
+                    "bugling with tube call, rutting bulls responding, intense moment",
+                    "packing meat out on frame pack, successful harvest, hard work visible",
+                    "riding horse into wilderness, pack string behind, traditional access"
+                ],
+                backgrounds: [
+                    "bull elk silhouetted against mountain sunrise, bugling",
+                    "alpine basin below, vast wilderness, scale of landscape",
+                    "hunting camp with wall tent, horses picketed, wilderness base",
+                    "successful hunter with massive bull, mountain backdrop, achievement"
+                ],
+                moods: ["mountain wilderness challenge, ultimate big game", "bugling bulls, September magic", "backcountry adventure, earned trophy"]
+            },
+
+            turkey: {
+                name: "Turkey Woods",
+                locations: [
+                    "hardwood hollow at dawn, last year's leaves, spring gobbler terrain",
+                    "Rio Grande creek bottom, Texas hill country, oak and cedar",
+                    "Southern pine plantation, clearcut edges, Eastern wild turkey habitat",
+                    "Merriam's mountain meadow, ponderosa pines, Western turkey country"
+                ],
+                outfits: [
+                    "full camo with face mask and gloves, shotgun with turkey choke, slate call in vest",
+                    "head-to-toe concealment, mouth call visible, decoys folded nearby",
+                    "traditional turkey hunter attire, box call in vest pocket, 12-gauge ready",
+                    "lightweight spring hunting camo, layered for cold mornings warming to hot days"
+                ],
+                poses: [
+                    "seated against oak tree, calling, listening intently for response",
+                    "low crawl approaching roosted bird, pre-dawn darkness, stealthy",
+                    "setting up hen decoy, positioning for incoming gobbler",
+                    "holding harvested tom, displaying fan, spring morning success"
+                ],
+                backgrounds: [
+                    "strutting gobbler in strut zone, beard dragging, magnificent display",
+                    "ridge overlooking hollow, multiple birds gobbling, exciting morning",
+                    "box call and slate call beside hunter, tools of the trade",
+                    "sunrise through hardwoods, dogwoods blooming, spring turkey woods"
+                ],
+                moods: ["spring awakening, gobbler fever", "chess match in the woods, calling duels", "dawn woods, nature's finest alarm clock"]
+            },
+
+            // FISHING
+            flyfish: {
+                name: "Fly Fishing",
+                locations: [
+                    "mountain freestone river in Montana, riffles and pools, willow-lined banks",
+                    "spring creek in Pennsylvania, technical water, selective trout",
+                    "New Zealand backcountry river, sight fishing, crystal clear water",
+                    "steelhead river in Oregon, fall colors, chrome fish running"
+                ],
+                outfits: [
+                    "quality waders and wading boots, technical fishing shirt, vest with organized fly boxes",
+                    "minimal chest pack setup, wet wading for summer, simple efficient approach",
+                    "premium fishing apparel, Simms or Patagonia, serious angler presentation",
+                    "traditional fishing vest, classic look, well-used gear showing experience"
+                ],
+                poses: [
+                    "mid-cast, fly line forming loop in air, perfect technique",
+                    "wading hip-deep, reading water, picking next target",
+                    "kneeling to release trout, gentle handling, conservation ethic",
+                    "tying on fly streamside, intense concentration, matching hatch"
+                ],
+                backgrounds: [
+                    "rising trout in pool, rings expanding, fish feeding",
+                    "mountain backdrop, river winding through valley, stunning scenery",
+                    "fly boxes open on rock, selection process, tools of craft",
+                    "net with beautiful trout, water dripping, temporary possession"
+                ],
+                moods: ["meditative casting, river rhythm", "pursuit of wild trout, technical challenge", "fly fishing heritage, artful angling"]
+            },
+
+            bass: {
+                name: "Bass Fishing",
+                locations: [
+                    "tournament lake at dawn, bass boat positioned, pre-fishing calm",
+                    "Florida trophy lake, lily pads and hydrilla, lunker habitat",
+                    "Texas reservoir, flooded timber, structure fishing",
+                    "farm pond with buddy, casual fishing, simple pleasures"
+                ],
+                outfits: [
+                    "tournament fishing jersey, technical fishing pants, quality polarized glasses",
+                    "casual fishing attire, performance fabrics, comfortable all-day wear",
+                    "sponsor-covered tournament gear, professional appearance, serious competition",
+                    "simple cotton shirt and shorts, buddy fishing casual, laid-back approach"
+                ],
+                poses: [
+                    "setting hook hard, rod bent double, fish on excitement",
+                    "flipping into cover, precise presentation, technical fishing",
+                    "holding largemouth for photo, proper lip grip, trophy moment",
+                    "running across lake in bass boat, hair blowing, on the move"
+                ],
+                backgrounds: [
+                    "bass boat with organized tackle, electronics glowing, serious setup",
+                    "lily pad bed, frog lure visible, anticipating explosive strike",
+                    "livewell open, tournament catch visible, competition day",
+                    "sunset on the lake, perfect ending, fishing day complete"
+                ],
+                moods: ["tournament intensity, competitive fishing", "trophy hunting, big bass dreams", "simple fishing joy, time on the water"]
+            },
+
+            offshore: {
+                name: "Offshore",
+                locations: [
+                    "Gulf Stream offshore, blue water, fighting chair action",
+                    "Costa Rica marlin grounds, epic billfish territory",
+                    "Louisiana oil rigs, yellowfin and marlin, structure fishing",
+                    "Outer Banks offshore, Gulf Stream proximity, big game water"
+                ],
+                outfits: [
+                    "technical offshore fishing gear, fighting belt, quality sunglasses",
+                    "tournament team shirts, coordinated crew appearance, serious operation",
+                    "breathable performance wear, saltwater-resistant, sun protection priority",
+                    "casual sportfishing attire, comfortable for long days offshore"
+                ],
+                poses: [
+                    "strapped into fighting chair, rod bent, battling blue marlin",
+                    "at helm of sportfisher, running offshore, captain's perspective",
+                    "gaffing tuna at boat side, crew working together, teamwork",
+                    "releasing billfish at boat, leader in hand, conservation release"
+                ],
+                backgrounds: [
+                    "marlin jumping behind boat, spray flying, epic action shot",
+                    "sportfisher stern with outriggers spread, trolling offshore",
+                    "ice chest full of tuna, successful offshore trip",
+                    "crystal blue water stretching to horizon, offshore solitude"
+                ],
+                moods: ["blue water adventure, big game thrills", "offshore brotherhood, crew camaraderie", "fighting giants, ultimate angling challenge"]
+            },
+
+            trout: {
+                name: "Trout Stream",
+                locations: [
+                    "small Appalachian brook trout stream, rhododendron canopy, native fish",
+                    "Western spring creek, technical dry fly water, large selective trout",
+                    "tailwater below dam, consistent conditions, year-round fishing",
+                    "high country cutthroat stream, alpine setting, native trout"
+                ],
+                outfits: [
+                    "lightweight wading gear, minimalist approach, small stream setup",
+                    "traditional fishing vest, classic approach, time-honored methods",
+                    "wet wading summer setup, comfortable and cool, small pack",
+                    "backcountry fishing gear, hiking boots that wade, dual purpose"
+                ],
+                poses: [
+                    "stalking up small stream, crouched low, approaching spooky fish",
+                    "presenting dry fly upstream, delicate cast, technical fishing",
+                    "admiring small native trout in hand, appreciation for wild fish",
+                    "hiking along stream, rod in hand, exploring new water"
+                ],
+                backgrounds: [
+                    "clear pool with visible trout holding, exciting discovery",
+                    "waterfall or cascades, beautiful stream setting, scenic",
+                    "small native brook trout with vivid colors, jewel of the stream",
+                    "stream winding through meadow, mountains beyond, idyllic setting"
+                ],
+                moods: ["small stream solitude, intimate fishing", "native trout appreciation, conservation focus", "exploring wild water, adventure fishing"]
+            },
+
+            // SHOOTING SPORTS
+            sporting: {
+                name: "Sporting Clays",
+                locations: [
+                    "upscale sporting clays course, well-maintained stations, clubhouse visible",
+                    "wooded course with challenging presentations, varied terrain",
+                    "traveling five-stand setup, competition environment, organized event",
+                    "private club course, exclusive setting, premium experience"
+                ],
+                outfits: [
+                    "shooting vest with pad, quality eye and ear protection, over-under shotgun",
+                    "polo shirt with club logo, shooting glasses, organized shell pouch",
+                    "competition shooting gear, sponsors visible, tournament ready",
+                    "casual sporting clays attire, comfortable for round, relaxed approach"
+                ],
+                poses: [
+                    "calling for bird, gun mounted, ready position, focused",
+                    "breaking clay in perfect form, follow-through visible, successful shot",
+                    "loading shells between stations, walking course, relaxed competition",
+                    "discussing presentation with squad, social aspect, camaraderie"
+                ],
+                backgrounds: [
+                    "trap machine throwing clay, orange target in air, action",
+                    "tree-lined course, natural setting, sporting atmosphere",
+                    "cart with gun cases and equipment, organized shooter",
+                    "scoreboard and clubhouse, competition setting, social sport"
+                ],
+                moods: ["clay shooting precision, refined skill", "social shooting sport, competitive fun", "wingshooting practice, maintaining sharp"]
+            },
+
+            skeet: {
+                name: "Skeet & Trap",
+                locations: [
+                    "traditional skeet field, high and low houses, manicured grounds",
+                    "trap range at sunset, golden light, classic setting",
+                    "gun club facilities, multiple fields active, shooting community",
+                    "international bunker trap, Olympic-style competition setup"
+                ],
+                outfits: [
+                    "shooting vest, prescription shooting glasses, over-under or semi-auto",
+                    "polo and khakis, club shooting attire, proper but comfortable",
+                    "competition shooting uniform, team gear, serious competitor",
+                    "casual range attire, ear and eye protection priority, regular shooter"
+                ],
+                poses: [
+                    "calling 'pull', gun mounted, anticipating target, ready",
+                    "swinging on crossing target, smooth mount, practiced form",
+                    "at station five, challenging angle, concentration visible",
+                    "between rounds, chatting with squad, social shooting"
+                ],
+                backgrounds: [
+                    "clay exploding into dust, perfect break, satisfying moment",
+                    "skeet field layout, both houses visible, classic format",
+                    "shell casings on ground, shooting position established",
+                    "gun club atmosphere, other shooters, community feeling"
+                ],
+                moods: ["precision shooting discipline, practiced skill", "gun club community, shooting fellowship", "traditional shooting sports, maintaining heritage"]
+            },
+
+            range: {
+                name: "Range Day",
+                locations: [
+                    "outdoor rifle range, covered shooting positions, targets at distance",
+                    "private land shooting setup, steel targets, informal range",
+                    "precision rifle course, varied distances, challenging shots",
+                    "tactical training facility, professional environment, serious work"
+                ],
+                outfits: [
+                    "practical shooting attire, quality eye and ear protection, rifle setup",
+                    "casual range clothes, baseball cap, comfortable footwear",
+                    "tactical training gear, professional appearance, serious equipment",
+                    "hunting clothes and rifle, sighting in for season, practical preparation"
+                ],
+                poses: [
+                    "prone position behind rifle, looking through scope, steady aim",
+                    "checking target through spotting scope, analyzing groups",
+                    "loading magazine, preparing for string of fire, focused",
+                    "adjusting scope turrets, making corrections, precision process"
+                ],
+                backgrounds: [
+                    "rifle on rest or bipod, target visible downrange, setup",
+                    "brass casings ejected, recoil captured, action shot",
+                    "target with tight group, evidence of skill, results",
+                    "shooting bench with ammunition and equipment, organized workspace"
+                ],
+                moods: ["precision rifle discipline, skilled marksmanship", "range time satisfaction, trigger time", "preparation for hunting season, practical practice"]
+            },
+
+            // LIFESTYLE
+            lodge: {
+                name: "Hunting Lodge",
+                locations: [
+                    "classic hunting lodge great room, stone fireplace, mounted game",
+                    "Southern plantation sporting lodge, elegant tradition, formal setting",
+                    "Western guest ranch lodge, rustic luxury, mountain views",
+                    "traditional sporting club, wood paneling, hunting heritage displayed"
+                ],
+                outfits: [
+                    "after-hunt attire, quality flannel or wool, comfortable but refined",
+                    "lodge dinner dress, button-down and sport coat, evening appropriate",
+                    "casual hunting lodge wear, broken-in quality, comfortable elegance",
+                    "traditional country attire, tweeds and moleskins, British influence"
+                ],
+                poses: [
+                    "seated by fireplace with drink, day's stories being shared",
+                    "examining map or planning tomorrow's hunt, strategic thinking",
+                    "cleaning gun at lodge, maintenance ritual, proper care",
+                    "standing at bar with hunting companions, camaraderie, fellowship"
+                ],
+                backgrounds: [
+                    "stone fireplace with fire burning, mounts above mantle, warmth",
+                    "gun rack with fine shotguns and rifles, organized display",
+                    "leather chairs and hunting art, classic lodge interior",
+                    "bar with hunting photos, stories displayed, tradition"
+                ],
+                moods: ["hunting lodge tradition, sporting fellowship", "end of day satisfaction, earned comfort", "timeless sporting lifestyle, heritage appreciation"]
+            },
+
+            cabin: {
+                name: "Cabin Life",
+                locations: [
+                    "rustic hunting cabin, off-grid simplicity, surrounded by woods",
+                    "family deer camp cabin, generations of memories, traditional",
+                    "Alaska wilderness cabin, remote adventure, frontier spirit",
+                    "converted barn or workshop, hunting man cave, personal space"
+                ],
+                outfits: [
+                    "well-worn casual layers, comfortable cabin clothes, relaxed",
+                    "thermal underlayers, warm cabin morning attire, coffee in hand",
+                    "practical working clothes, cabin maintenance gear, functional",
+                    "simple hunting clothes, no pretense, authentic wear"
+                ],
+                poses: [
+                    "sitting on porch watching woods, coffee cup, morning quiet",
+                    "splitting firewood, manual labor, cabin maintenance",
+                    "cooking camp meal on wood stove, self-sufficiency",
+                    "reviewing maps by lantern light, planning next day, anticipation"
+                ],
+                backgrounds: [
+                    "cabin exterior, smoke from chimney, woods surrounding, cozy",
+                    "interior with gear organized, simple bunks, functional space",
+                    "woodpile and axe, firewood preparation, seasonal work",
+                    "kerosene lanterns lit, evening atmosphere, old-time feel"
+                ],
+                moods: ["cabin simplicity, escape from modern life", "hunting camp memories, tradition passed down", "self-sufficient outdoor living, primal satisfaction"]
+            },
+
+            truck: {
+                name: "Truck & Field",
+                locations: [
+                    "dirt road through hunting property, truck parked, surveying land",
+                    "field edge at dawn, tailgate down, loading gear",
+                    "muddy two-track in rain, tough conditions, committed access",
+                    "hilltop overlook, truck backed in, glassing for game"
+                ],
+                outfits: [
+                    "practical field clothes, working boots, ready for anything",
+                    "hunting attire loading into truck, preparation visible",
+                    "casual outdoorsman clothes, comfortable driving and walking",
+                    "rain gear and layers, weather-ready, adaptable"
+                ],
+                poses: [
+                    "standing in truck bed organizing gear, preparation mode",
+                    "leaning against tailgate, surveying property, ownership pride",
+                    "loading dog into kennel box, heading to field",
+                    "driving ranch road, one hand on wheel, looking ahead"
+                ],
+                backgrounds: [
+                    "well-used pickup truck with hunting setup, tool box, dog box",
+                    "dirt road winding through property, gates and fences",
+                    "hunting gear organized in truck bed, ready for hunt",
+                    "dogs in truck bed or kennels, eager to work"
+                ],
+                moods: ["American truck culture, utility and freedom", "land stewardship, property pride", "hunting lifestyle transportation, always ready"]
+            },
+
+            camp: {
+                name: "Hunting Camp",
+                locations: [
+                    "wall tent camp in elk country, wood stove, horses picketed",
+                    "traditional deer camp, permanent camp, annual gathering",
+                    "remote wilderness spike camp, minimal footprint, mobile",
+                    "guided outfitter camp, professional setup, client experience"
+                ],
+                outfits: [
+                    "camp clothes, warm layers, practical footwear",
+                    "hunting clothes ready for morning, staged and prepared",
+                    "cooking duty attire, camp chef role, fed well",
+                    "relaxed evening wear, successful hunt celebrated"
+                ],
+                poses: [
+                    "tending camp fire, stirring coals, evening ritual",
+                    "sorting gear in tent, organized hunter, preparation",
+                    "horse-packing into camp, western tradition, adventure",
+                    "gathered around fire with camp crew, stories and laughter"
+                ],
+                backgrounds: [
+                    "wall tent glowing at dusk, smoke from stove, welcoming",
+                    "camp kitchen setup, dutch ovens, hearty cooking",
+                    "horses at highline, mountain backdrop, western camp",
+                    "hanging game pole, successful harvest, camp pride"
+                ],
+                moods: ["hunting camp brotherhood, annual tradition", "wilderness camping, self-reliant adventure", "outfitter quality experience, guided excellence"]
+            },
+
+            dog: {
+                name: "Dog Training",
+                locations: [
+                    "training grounds with planted birds, controlled environment",
+                    "backyard training session, check cord work, foundation building",
+                    "field trial grounds, competitive training, high standards",
+                    "hunting property, real-world training scenarios, practical work"
+                ],
+                outfits: [
+                    "practical training attire, whistle around neck, bird bag visible",
+                    "casual outdoor clothes, comfortable for repetitive work",
+                    "field trial attire, horseback potentially, competitive presentation",
+                    "working clothes, expect to get dirty, functional priority"
+                ],
+                poses: [
+                    "working young dog on check cord, patient training, teaching moment",
+                    "rewarding dog after successful retrieve, positive reinforcement",
+                    "throwing training bumpers, repetition building skills",
+                    "walking at heel, obedience work, foundation discipline"
+                ],
+                backgrounds: [
+                    "pointing dog holding point, birds planted ahead, training scenario",
+                    "retriever delivering bumper, water training setup",
+                    "training equipment organized, launcher and bumpers",
+                    "bird pens and release traps, professional training facility"
+                ],
+                moods: ["gun dog partnership, bond between hunter and dog", "patient training investment, future payoff", "working dog excellence, bred for purpose"]
+            }
+        };
+
+        // ═══════════════════════════════════════════════════════════════════════════════
+        // STATE
+        // ═══════════════════════════════════════════════════════════════════════════════
+
+        let history = [];
+        let favorites = [];
+        let currentPrompt = '';
+        let currentNegative = '';
+
+        // ═══════════════════════════════════════════════════════════════════════════════
+        // UTILITIES
+        // ═══════════════════════════════════════════════════════════════════════════════
+
+        const randomFrom = arr => arr[Math.floor(Math.random() * arr.length)];
+        const getChipValue = id => document.querySelector(`#${id} .chip.active`)?.dataset.value || '';
+        const showToast = msg => { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('visible'); setTimeout(() => t.classList.remove('visible'), 2000); };
+
+        // Chip toggle handler
+        document.querySelectorAll('.chip-group').forEach(group => {
+            group.querySelectorAll('.chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    group.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+                    chip.classList.add('active');
+                });
+            });
+        });
+
+        // ═══════════════════════════════════════════════════════════════════════════════
+        // TAB & PANEL SWITCHING
+        // ═══════════════════════════════════════════════════════════════════════════════
+
+        function showTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('tab-quick').style.display = tab === 'quick' ? 'block' : 'none';
+            document.getElementById('tab-character').style.display = tab === 'character' ? 'block' : 'none';
+            document.getElementById('tab-advanced').style.display = tab === 'advanced' ? 'block' : 'none';
+        }
+
+        function showPanel(panel) {
+            document.querySelectorAll('.panel-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            document.querySelectorAll('.panel-content').forEach(p => p.classList.remove('active'));
+            document.getElementById(`panel-${panel}`).classList.add('active');
+        }
+
+        function showPanelDirect(panel) {
+            document.querySelectorAll('.panel-tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`.panel-tab[onclick="showPanel('${panel}')"]`).classList.add('active');
+            document.querySelectorAll('.panel-content').forEach(p => p.classList.remove('active'));
+            document.getElementById(`panel-${panel}`).classList.add('active');
+        }
+
+        // ═══════════════════════════════════════════════════════════════════════════════
+        // PRESET LOADING
+        // ═══════════════════════════════════════════════════════════════════════════════
+
+        function loadPreset(key) {
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            if (key === 'random') key = randomFrom(Object.keys(PRESETS));
+            const preset = PRESETS[key];
+            if (!preset) return;
+            event?.target?.closest('.nav-item')?.classList.add('active');
+            document.getElementById('currentPreset').textContent = preset.name;
+
+            document.getElementById('location').value = randomFrom(preset.locations);
+            document.getElementById('outfit').value = randomFrom(preset.outfits);
+            document.getElementById('pose').value = randomFrom(preset.poses);
+            document.getElementById('background').value = randomFrom(preset.backgrounds);
+            document.getElementById('mood').value = randomFrom(preset.moods);
+
+            // Randomize dropdowns
+            ['expression', 'lighting', 'framing'].forEach(id => {
+                const el = document.getElementById(id);
+                el.selectedIndex = Math.floor(Math.random() * el.options.length);
+            });
+
+            showToast(`${preset.name} — fresh options loaded`);
+        }
+
+        // ═══════════════════════════════════════════════════════════════════════════════
+        // PROMPT GENERATION
+        // ═══════════════════════════════════════════════════════════════════════════════
+
+        function buildNegativePrompt() {
+            return `${NEGATIVE_PROMPTS.base}, ${NEGATIVE_PROMPTS.realism}, ${NEGATIVE_PROMPTS.outdoor}`;
+        }
+
+        function buildPrompt() {
+            // Scene details
+            const location = document.getElementById('location').value || 'outdoor hunting or fishing environment';
+            const outfit = document.getElementById('outfit').value || 'quality outdoor gear and equipment';
+            const pose = document.getElementById('pose').value || 'natural pose in outdoor setting';
+            const expression = document.getElementById('expression').value;
+            const lighting = document.getElementById('lighting').value;
+            const framing = document.getElementById('framing').value;
+            const camera = document.getElementById('camera').value;
+            const background = document.getElementById('background').value;
+            const mood = document.getElementById('mood').value || 'authentic outdoor lifestyle, rugged elegance';
+            const aspectRatio = document.getElementById('aspectRatio').value;
+            const platform = document.getElementById('platform').value;
+            const dogBreed = document.getElementById('dogBreed').value;
+
+            // Character details
+            const ageRange = getChipValue('ageRange');
+            const build = getChipValue('build');
+            const aesthetic = getChipValue('aesthetic');
+            const appearance = getChipValue('appearance');
+            const facialHair = getChipValue('facialHair');
+
+            // Advanced
+            const timeOfDay = getChipValue('timeOfDay');
+            const weather = getChipValue('weather');
+            const season = getChipValue('season');
+            const colorGrade = getChipValue('colorGrade');
+
+            // Build character description
+            const ageDesc = AGE_DESCRIPTORS[ageRange] || AGE_DESCRIPTORS.middle;
+            const buildDesc = BUILD_DESCRIPTORS[build] || BUILD_DESCRIPTORS.athletic;
+            const aestheticMod = AESTHETIC_MODIFIERS[aesthetic] || '';
+            const facialDesc = FACIAL_HAIR_DESC[facialHair] || '';
+            const appearanceMod = appearance !== 'varied' ? `${appearance} ethnicity, ` : '';
+
+            // Build modifiers
+            const timeMod = TIME_MODIFIERS[timeOfDay] || '';
+            const weatherMod = WEATHER_MODIFIERS[weather] || '';
+            const seasonMod = SEASON_MODIFIERS[season] || '';
+            const colorMod = COLOR_MODIFIERS[colorGrade] || '';
+
+            // Dog section
+            const dogSection = dogBreed ? `\n\nAccompanied by ${dogBreed}, working naturally in the scene.` : '';
+
+            const prompt = `A hyper-realistic outdoor lifestyle portrait of ${ageDesc}, ${appearanceMod}${buildDesc}, ${facialDesc}.
+
+Setting: ${location}.
+
+He is wearing ${outfit}. ${aestheticMod}.
+
+His pose: ${pose}. His expression shows ${expression}.${dogSection}
+
+The scene captures ${mood}.
+
+Time and atmosphere: ${timeMod}. ${weatherMod}. ${seasonMod}.
+
+Lighting: ${lighting}. Skin texture is natural and realistic with visible pores, weathered details appropriate to outdoor life. No artificial smoothing.
+
+Camera: ${framing}. ${background ? `Background elements: ${background}.` : ''}
+
+Style: Authentic outdoor photography, editorial quality but natural feeling. ${colorMod}. Magazine-worthy but believable, the kind of image that makes you want to be outdoors.
+
+— shot on ${camera}, ${aspectRatio} ratio.
+
+Technical: Ultra-realistic detail, proper outdoor photography depth of field, natural environmental integration, authentic gear and equipment rendering.`;
+
+            // Platform formatting - always include identity lock
+            let fullPrompt = `${IDENTITY_LOCK}\n\n🎬 SCENE PROMPT\n\n${prompt}`;
+
+            if (platform === 'midjourney') {
+                return `${fullPrompt} --ar ${aspectRatio} --style raw --s 200`;
+            } else if (platform === 'stable') {
+                return `${fullPrompt}\n\nNegative prompt: ${buildNegativePrompt()}`;
+            }
+            return fullPrompt;
+        }
+
+        function generatePrompt() {
+            currentPrompt = buildPrompt();
+            currentNegative = buildNegativePrompt();
+
+            document.getElementById('outputEmpty').style.display = 'none';
+            document.getElementById('outputContent').style.display = 'block';
+            document.getElementById('seriesOutput').style.display = 'none';
+            document.getElementById('outputBox').textContent = currentPrompt;
+            document.getElementById('negativeBox').textContent = currentNegative;
+
+            addToHistory(currentPrompt);
+            showPanelDirect('output');
+        }
+
+        function generateAB() {
+            const promptA = buildPrompt();
+            // Randomize for variant B
+            ['expression', 'lighting'].forEach(id => {
+                const el = document.getElementById(id);
+                el.selectedIndex = Math.floor(Math.random() * el.options.length);
+            });
+            const promptB = buildPrompt();
+
+            document.getElementById('outputEmpty').style.display = 'none';
+            document.getElementById('outputContent').style.display = 'none';
+            document.getElementById('seriesOutput').style.display = 'block';
+            document.getElementById('seriesOutput').innerHTML = `
+                <div class="series-item">
+                    <div class="series-item-header">
+                        <span class="series-item-num">VARIANT A</span>
+                        <button class="btn-small" onclick="copyText(\`${promptA.replace(/`/g, "'")}\`)">Copy</button>
+                    </div>
+                    <div class="series-item-body">${promptA.substring(250, 750)}...</div>
+                </div>
+                <div class="series-item">
+                    <div class="series-item-header">
+                        <span class="series-item-num">VARIANT B</span>
+                        <button class="btn-small" onclick="copyText(\`${promptB.replace(/`/g, "'")}\`)">Copy</button>
+                    </div>
+                    <div class="series-item-body">${promptB.substring(250, 750)}...</div>
+                </div>
+                <div class="negative-section" style="margin-top:16px;padding-top:16px">
+                    <div class="negative-label">Shared Negative Prompt</div>
+                    <div class="negative-box">${buildNegativePrompt()}</div>
+                </div>
+            `;
+            showPanelDirect('output');
+            showToast('A/B variants generated');
+        }
+
+        function generateSeries() {
+            const currentPresetName = document.getElementById('currentPreset').textContent;
+            const presetKey = Object.keys(PRESETS).find(k => PRESETS[k].name === currentPresetName) || 'quail';
+            const preset = PRESETS[presetKey];
+
+            let seriesHTML = '';
+            for (let i = 1; i <= 5; i++) {
+                // Randomize
+                document.getElementById('location').value = randomFrom(preset.locations);
+                document.getElementById('outfit').value = randomFrom(preset.outfits);
+                document.getElementById('pose').value = randomFrom(preset.poses);
+                document.getElementById('background').value = randomFrom(preset.backgrounds);
+                document.getElementById('mood').value = randomFrom(preset.moods);
+                ['expression', 'lighting', 'framing'].forEach(id => {
+                    const el = document.getElementById(id);
+                    el.selectedIndex = Math.floor(Math.random() * el.options.length);
+                });
+
+                const prompt = buildPrompt();
+                seriesHTML += `
+                    <div class="series-item">
+                        <div class="series-item-header">
+                            <span class="series-item-num">PROMPT ${i} OF 5</span>
+                            <button class="btn-small" onclick="copyText(\`${prompt.replace(/`/g, "'")}\`)">Copy</button>
+                        </div>
+                        <div class="series-item-body">${prompt.substring(280, 680)}...</div>
+                    </div>
+                `;
+            }
+
+            seriesHTML += `
+                <div class="negative-section" style="margin-top:16px;padding-top:16px">
+                    <div class="negative-label">Shared Negative Prompt</div>
+                    <div class="negative-box">${buildNegativePrompt()}</div>
+                    <button class="btn-action" style="margin-top:10px;width:100%" onclick="copyNegative()">Copy Negative</button>
+                </div>
+            `;
+
+            document.getElementById('outputEmpty').style.display = 'none';
+            document.getElementById('outputContent').style.display = 'none';
+            document.getElementById('seriesOutput').style.display = 'block';
+            document.getElementById('seriesOutput').innerHTML = seriesHTML;
+
+            showPanelDirect('output');
+            showToast(`${preset.name} series generated (5 prompts)`);
+        }
+
+        // ═══════════════════════════════════════════════════════════════════════════════
+        // COPY & HISTORY
+        // ═══════════════════════════════════════════════════════════════════════════════
+
+        function copyFull() { navigator.clipboard.writeText(currentPrompt).then(() => showToast('Prompt copied')); }
+        function copyNegative() { navigator.clipboard.writeText(buildNegativePrompt()).then(() => showToast('Negative prompt copied')); }
+        function copyText(text) { navigator.clipboard.writeText(text).then(() => showToast('Copied')); }
+
+        function addToHistory(prompt) {
+            const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const presetName = document.getElementById('currentPreset').textContent;
+            history.unshift({ prompt, timestamp, presetName });
+            if (history.length > 20) history.pop();
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('historyList');
+            if (history.length === 0) {
+                container.innerHTML = '<div class="list-empty">No history yet</div>';
+                return;
+            }
+            container.innerHTML = history.map((item, i) => `
+                <div class="list-item">
+                    <div class="list-item-header">
+                        <span class="list-item-title">${item.presetName}</span>
+                        <span class="list-item-time">${item.timestamp}</span>
+                    </div>
+                    <div class="list-item-preview">${item.prompt.substring(280, 450)}...</div>
+                    <div class="list-item-actions">
+                        <button class="btn-small" onclick="copyText(history[${i}].prompt)">Copy</button>
+                        <button class="btn-small" onclick="addFavoriteFromHistory(${i})">★ Save</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function saveFavorite() {
+            if (!currentPrompt) return;
+            const presetName = document.getElementById('currentPreset').textContent;
+            const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            favorites.unshift({ prompt: currentPrompt, presetName, timestamp });
+            renderFavorites();
+            showToast('Saved to favorites');
+        }
+
+        function addFavoriteFromHistory(index) {
+            favorites.unshift(history[index]);
+            renderFavorites();
+            showToast('Saved to favorites');
+        }
+
+        function renderFavorites() {
+            const container = document.getElementById('favoritesList');
+            if (favorites.length === 0) {
+                container.innerHTML = '<div class="list-empty">No saved prompts yet</div>';
+                return;
+            }
+            container.innerHTML = favorites.map((item, i) => `
+                <div class="list-item">
+                    <div class="list-item-header">
+                        <span class="list-item-title">${item.presetName}</span>
+                        <span class="list-item-time">${item.timestamp}</span>
+                    </div>
+                    <div class="list-item-preview">${item.prompt.substring(280, 450)}...</div>
+                    <div class="list-item-actions">
+                        <button class="btn-small" onclick="copyText(favorites[${i}].prompt)">Copy</button>
+                        <button class="btn-small danger" onclick="removeFavorite(${i})">Remove</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function removeFavorite(index) {
+            favorites.splice(index, 1);
+            renderFavorites();
+            showToast('Removed');
+        }
+    </script>
+</body>
+</html>
